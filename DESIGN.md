@@ -2,7 +2,9 @@
 
 Reviewed 13 October 2026; artwork and recovery reviewed 17 October 2026. Link Check is an Operate surface within App Composer’s existing visual identity: charcoal/ivory, signal orange, self-hosted Space Grotesk headings and native sans controls. Preserve native forms, predictable keyboard focus, saved themes and useful density.
 
-Artwork, reviewed 17 October 2026. The hero, the default social card and the app icon are the reviewed App Composer ink-line cel animation set: an orbital diagnostic bay where a technician traces a glowing cable to a cracked connector with a small orange spark. `public/brand/linkcheck-art-v4-master.png` is the editable master; the 480/960 WebP hero renders in a reserved 1:1 box with a 1px hairline border, and the 1200 × 630 JPEG share card is the same file the Composer catalogue ships. `public/brand/mark.svg` is authored geometry and `public/brand/icon.png` is its 512px apple-touch rendering. No vendor icon, platform logo or inspected page is ever drawn into the artwork.
+The public social card uses a cyan field and enlarges the page, magnifying glass and bolt from Link Check's own mark. Its 1200 × 630 JPEG lives at `/brand/linkcheck-share-inspection-20261201.jpg`. The headline and mark stay in frame at a 16:9 centre crop. Keep the canonical homepage and use a new image filename whenever the pixels change.
+
+The orbital illustration is the current in-app hero. Its source is `public/brand/linkcheck-art-v4-master.png` and the 480/960 WebP variants occupy a reserved square. `public/brand/mark.svg` is the authored mark.
 
 The display font is preloaded from `/space.woff2`, which is the declared source of the one bundled face that headings ask for, so the early request is consumed rather than wasted.
 
