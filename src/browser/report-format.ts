@@ -1,4 +1,8 @@
-import type { InspectionReport, PortableReport } from "./inspection-report.js";
+import {
+  compareShareImage,
+  type InspectionReport,
+  type PortableReport,
+} from "./inspection-report.js";
 const CAP = 64 * 1024;
 const clean = (value: unknown) =>
   String(value ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "");
@@ -90,7 +94,8 @@ function redirectEvidence(value: unknown) {
     : "Unavailable";
 }
 
-export function reportMarkdown(report: InspectionReport) {
+export function reportMarkdown(report: InspectionReport, expectedImage = "") {
+  const comparison = compareShareImage(report, expectedImage);
   const limits = report.limits;
   const boundaryLines =
     limits && typeof limits === "object" && !Array.isArray(limits)
@@ -131,6 +136,17 @@ export function reportMarkdown(report: InspectionReport) {
     "## Share images",
     "",
     ...(images.length ? images : ["No image evidence is available.", ""]),
+    ...(comparison
+      ? [
+          "## Expected share image",
+          "",
+          `- Intended URL: ${urlEvidence(comparison.expected)}`,
+          ...comparison.images.map(
+            (item) => `- ${observed(item.label)}: ${observed(item.result)}`,
+          ),
+          "",
+        ]
+      : []),
     "## Findings",
     "",
     ...report.findings.flatMap((finding) => [

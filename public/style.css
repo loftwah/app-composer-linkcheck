@@ -630,3 +630,24 @@ footer p {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+
+.expected-preview {
+  margin-top: 1rem;
+}
+.expected-preview > summary {
+  cursor: pointer;
+}
+.expected-preview label {
+  display: block;
+  margin-top: 0.75rem;
+}
+.expected-preview input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.expected-preview ul {
+  overflow-wrap: anywhere;
+}
+.expected-preview li + li {
+  margin-top: 0.4rem;
+}

@@ -6,6 +6,7 @@ import {
 } from "./navigation-draft.js";
 import { reportJSON, reportMarkdown } from "./report-format.js";
 import {
+  compareShareImage,
   inspectionReport,
   type InspectionReport,
 } from "./inspection-report.js";
@@ -22,6 +23,14 @@ const elements = {
   "#image-proof": document.querySelector<HTMLElement>("#image-proof")!,
   "#image-dimensions":
     document.querySelector<HTMLElement>("#image-dimensions")!,
+  "#expected-image":
+    document.querySelector<HTMLInputElement>("#expected-image")!,
+  "#expected-image-status": document.querySelector<HTMLElement>(
+    "#expected-image-status",
+  )!,
+  "#expected-image-results": document.querySelector<HTMLUListElement>(
+    "#expected-image-results",
+  )!,
   "#site-icon": document.querySelector<HTMLImageElement>("#site-icon")!,
   "#site-title": document.querySelector<HTMLElement>("#site-title")!,
   "#site-host": document.querySelector<HTMLElement>("#site-host")!,
@@ -137,6 +146,44 @@ function preview() {
       : "";
 }
 $("#platform").addEventListener("change", preview);
+function renderExpectedImage() {
+  const field = $("#expected-image");
+  const value = field.value.trim();
+  const status = $("#expected-image-status");
+  const results = $("#expected-image-results");
+  const comparison = report && value ? compareShareImage(report, value) : null;
+  field.setAttribute(
+    "aria-invalid",
+    String(Boolean(report && value && !comparison)),
+  );
+  status.textContent = comparison
+    ? comparison.images
+        .map((item) => `${item.label}: ${item.result}`)
+        .join(". ") + "."
+    : report && value
+      ? "Enter a public HTTPS image URL without credentials."
+      : "";
+  results.replaceChildren();
+  results.hidden = !comparison;
+  if (!comparison) return;
+  for (const item of comparison.images) {
+    const row = document.createElement("li");
+    const label = document.createElement("strong");
+    label.textContent = item.label;
+    const urls = document.createElement("span");
+    const declared = item.declared
+      ? "Declared: " + item.declared
+      : "Declared address unavailable";
+    const resolved = item.resolved
+      ? "Resolved: " + item.resolved
+      : "Resolved address unavailable";
+    urls.textContent = declared + " · " + resolved;
+    row.append(label, " ", urls);
+    results.append(row);
+  }
+}
+$("#expected-image").addEventListener("input", renderExpectedImage);
+
 function identity() {
   if (!report) return;
   const data = report.identity;
@@ -185,6 +232,8 @@ function clearReport() {
   previewImages.clear();
   $("#site-icon").removeAttribute("src");
   report = undefined;
+  $("#expected-image").value = "";
+  renderExpectedImage();
   $("#report").hidden = true;
   for (const selector of [
     "#findings",
@@ -255,6 +304,7 @@ function renderReport(data: unknown) {
   );
   identity();
   preview();
+  renderExpectedImage();
 }
 $("#inspect").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -456,7 +506,9 @@ $("#copy").addEventListener("click", async () => {
 $("#markdown").addEventListener("click", () => {
   if (!report) return;
   const url = URL.createObjectURL(
-    new Blob([reportMarkdown(report)], { type: "text/markdown" }),
+    new Blob([reportMarkdown(report, $("#expected-image").value)], {
+      type: "text/markdown",
+    }),
   );
   const a = document.createElement("a");
   a.href = url;

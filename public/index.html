@@ -332,6 +332,15 @@
               Approximate layout. Platform caching and actual unfurls are not
               verified here.
             </p>
+            <details class="expected-preview">
+              <summary>Compare with an expected image</summary>
+              <label for="expected-image">Expected image URL</label>
+              <input id="expected-image" type="url" maxlength="2048" autocomplete="off"
+                aria-describedby="expected-image-help expected-image-status" />
+              <p id="expected-image-help" class="small">Paste the address you meant to publish. Link Check compares it here without requesting it.</p>
+              <p id="expected-image-status" role="status"></p>
+              <ul id="expected-image-results" class="small" hidden></ul>
+            </details>
           </section>
         </div>
         <section id="page-checks" class="page-checks">

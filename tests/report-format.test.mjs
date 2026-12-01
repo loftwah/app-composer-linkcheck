@@ -107,3 +107,34 @@ test("readable report contains page and image evidence and leaves hostile metada
   assert.doesNotMatch(text, /\n# !|<iframe>|(?<!\\)\!\[/);
   assert.match(text, /Platform unfurls and platform caches were not checked/);
 });
+
+test("expected image comparison retains version queries and distinguishes redirects and incomplete evidence", () => {
+  const expected = "https://composer.loftwah.com/card.jpg?v=2";
+  const report = {
+    ...fixture,
+    tags: {},
+    images: [
+      {
+        ...fixture.images[0],
+        declared: expected,
+        url: "https://composer.loftwah.com/card.jpg?v=1",
+      },
+      { kind: "X / Twitter", status: "failed" },
+    ],
+  };
+  const different = reportMarkdown(report, expected + "#preview");
+  assert.match(
+    different,
+    /Expected URL redirects to a different image address/,
+  );
+  assert.match(different, /Image could not be verified/);
+  const matching = reportMarkdown(
+    { ...report, images: [{ ...report.images[0], url: expected }] },
+    expected,
+  );
+  assert.match(matching, /Matches expected URL/);
+  assert.doesNotMatch(
+    reportMarkdown(report, "https://localhost/card.jpg"),
+    /## Expected share image/,
+  );
+});
