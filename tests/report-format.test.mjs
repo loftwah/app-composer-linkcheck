@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { previewHandoff } from "../public/public-url.js";
 import { reportJSON, reportMarkdown } from "../public/report-format.js";
 const fixture = {
   contract: 1,
@@ -137,4 +138,23 @@ test("expected image comparison retains version queries and distinguishes redire
     reportMarkdown(report, "https://localhost/card.jpg"),
     /## Expected share image/,
   );
+});
+
+test("preview handoff preserves separate page and image identities and rejects private or ambiguous values", () => {
+  const page = "https://composer.loftwah.com/share/artwork/link-check-preview";
+  const image = "https://composer.loftwah.com/campaign/preview.jpg?v=1";
+  const link = "#preview?" + new URLSearchParams({ page, image });
+  assert.deepEqual(previewHandoff(link), { page, image });
+  assert.equal(
+    previewHandoff(link + "&image=" + encodeURIComponent(image)),
+    null,
+  );
+  assert.equal(
+    previewHandoff(
+      "#preview?" +
+        new URLSearchParams({ page, image: image + "&token=private" }),
+    ),
+    null,
+  );
+  assert.equal(previewHandoff("#ordinary"), null);
 });

@@ -69,3 +69,18 @@ export function publicUrl(input: string): URL {
   }
   return url;
 }
+
+/** A public preview handoff only pre-fills the existing inspection. */
+export function previewHandoff(fragment: string) {
+  const prefix = "#preview?";
+  if (!fragment.startsWith(prefix) || fragment.length > 16_384) return null;
+  const params = new URLSearchParams(fragment.slice(prefix.length));
+  const pages = params.getAll("page");
+  const images = params.getAll("image");
+  if (pages.length !== 1 || images.length !== 1) return null;
+  try {
+    return { page: publicUrl(pages[0]).href, image: publicUrl(images[0]).href };
+  } catch {
+    return null;
+  }
+}

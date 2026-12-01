@@ -177,9 +177,10 @@
             type="url"
             required
             placeholder="https://example.com/"
-            aria-describedby="supported"
+            aria-describedby="handoff-note supported"
           /><button id="submit">Inspect page</button>
         </div>
+        <p id="handoff-note" class="small" hidden>Inspect this page to compare it with the image supplied by the share link.</p>
         <label class="discovery-option"
           ><input id="discovery" type="checkbox" /> Also inspect robots.txt and
           one sitemap
@@ -332,7 +333,7 @@
               Approximate layout. Platform caching and actual unfurls are not
               verified here.
             </p>
-            <details class="expected-preview">
+            <details id="expected-image-details" class="expected-preview">
               <summary>Compare with an expected image</summary>
               <label for="expected-image">Expected image URL</label>
               <input id="expected-image" type="url" maxlength="2048" autocomplete="off"

@@ -1,3 +1,4 @@
+import { previewHandoff } from "./public-url.js";
 import { PreviewImages } from "./preview-images.js";
 import {
   rememberReport,
@@ -59,6 +60,10 @@ const elements = {
   "#inspect": document.querySelector<HTMLFormElement>("#inspect")!,
   "#cancel": document.querySelector<HTMLButtonElement>("#cancel")!,
   "#submit": document.querySelector<HTMLButtonElement>("#submit")!,
+  "#handoff-note": document.querySelector<HTMLElement>("#handoff-note")!,
+  "#expected-image-details": document.querySelector<HTMLDetailsElement>(
+    "#expected-image-details",
+  )!,
   "#url": document.querySelector<HTMLInputElement>("#url")!,
   "#discovery": document.querySelector<HTMLInputElement>("#discovery")!,
   "#export": document.querySelector<HTMLButtonElement>("#export")!,
@@ -75,6 +80,7 @@ function $<K extends keyof typeof elements>(selector: K): (typeof elements)[K] {
   return elements[selector];
 }
 const previewImages = new PreviewImages();
+const handoff = previewHandoff(location.hash);
 let report: InspectionReport | undefined;
 let controller: AbortController | undefined;
 let generation = 0;
@@ -324,6 +330,8 @@ $("#inspect").addEventListener("submit", async (event) => {
   controller = new AbortController();
   // Keep the last successful report so a refused replacement can hand it back.
   const previous = report;
+  const requested = $("#url").value.trim();
+  $("#handoff-note").hidden = true;
   $("#cancel").hidden = false;
   $("#submit").disabled = true;
   $("#submit").textContent = "Inspecting…";
@@ -335,7 +343,7 @@ $("#inspect").addEventListener("submit", async (event) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        url: $("#url").value.trim(),
+        url: requested,
         discovery: $("#discovery").checked,
       }),
       signal: controller.signal,
@@ -352,6 +360,11 @@ $("#inspect").addEventListener("submit", async (event) => {
           : "Inspection failed. Retry.",
       );
     renderReport(data);
+    if (handoff && requested === handoff.page) {
+      $("#expected-image").value = handoff.image;
+      $("#expected-image-details").open = true;
+      renderExpectedImage();
+    }
     if (!rememberReport(data))
       setStatus(
         "Inspection complete. This report could not be kept for Back navigation. Export it before leaving.",
@@ -552,6 +565,10 @@ if (priorInspection.report) {
   );
 }
 if (priorInspection.pending) rememberPending(false);
+if (handoff && !priorInspection.report && !priorInspection.pending) {
+  $("#url").value = handoff.page;
+  $("#handoff-note").hidden = false;
+}
 
 // Mark a same-tab departure before the browser aborts the pending request.
 // The footer and launcher are both ways to leave this document.

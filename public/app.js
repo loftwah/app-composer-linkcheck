@@ -1,4 +1,5 @@
 // Generated from checked TypeScript; edit src/browser or src/publisher.mts. MIT.
+import { previewHandoff } from "./public-url.js";
 import { PreviewImages } from "./preview-images.js";
 import { rememberReport, rememberPending, restoredInspection, } from "./navigation-draft.js";
 import { reportJSON, reportMarkdown } from "./report-format.js";
@@ -41,6 +42,8 @@ const elements = {
     "#inspect": document.querySelector("#inspect"),
     "#cancel": document.querySelector("#cancel"),
     "#submit": document.querySelector("#submit"),
+    "#handoff-note": document.querySelector("#handoff-note"),
+    "#expected-image-details": document.querySelector("#expected-image-details"),
     "#url": document.querySelector("#url"),
     "#discovery": document.querySelector("#discovery"),
     "#export": document.querySelector("#export"),
@@ -54,6 +57,7 @@ function $(selector) {
     return elements[selector];
 }
 const previewImages = new PreviewImages();
+const handoff = previewHandoff(location.hash);
 let report;
 let controller;
 let generation = 0;
@@ -287,6 +291,8 @@ $("#inspect").addEventListener("submit", async (event) => {
     controller = new AbortController();
     // Keep the last successful report so a refused replacement can hand it back.
     const previous = report;
+    const requested = $("#url").value.trim();
+    $("#handoff-note").hidden = true;
     $("#cancel").hidden = false;
     $("#submit").disabled = true;
     $("#submit").textContent = "Inspecting…";
@@ -298,7 +304,7 @@ $("#inspect").addEventListener("submit", async (event) => {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                url: $("#url").value.trim(),
+                url: requested,
                 discovery: $("#discovery").checked,
             }),
             signal: controller.signal,
@@ -314,6 +320,11 @@ $("#inspect").addEventListener("submit", async (event) => {
                 ? data.error
                 : "Inspection failed. Retry.");
         renderReport(data);
+        if (handoff && requested === handoff.page) {
+            $("#expected-image").value = handoff.image;
+            $("#expected-image-details").open = true;
+            renderExpectedImage();
+        }
         if (!rememberReport(data))
             setStatus("Inspection complete. This report could not be kept for Back navigation. Export it before leaving.");
     }
@@ -501,6 +512,10 @@ else if (priorInspection.pending) {
 }
 if (priorInspection.pending)
     rememberPending(false);
+if (handoff && !priorInspection.report && !priorInspection.pending) {
+    $("#url").value = handoff.page;
+    $("#handoff-note").hidden = false;
+}
 // Mark a same-tab departure before the browser aborts the pending request.
 // The footer and launcher are both ways to leave this document.
 document.addEventListener("click", (event) => {
