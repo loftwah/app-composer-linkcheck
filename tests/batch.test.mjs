@@ -368,3 +368,67 @@ test("an unreadable inspection result is uncertain and is not retried", async ()
   assert.equal(result.success.targets[0].attempts, 1);
   assert.equal(state.calls, 1);
 });
+
+test("batch compares expected artwork without requesting it or changing page success", async () => {
+  const actual = "https://share.loftwah.com/brand/card.jpg?v=2";
+  const expected = "https://share.loftwah.com/brand/card.jpg?v=1";
+  const { result, state } = await run(
+    {
+      ...request(share, composer),
+      expectedImages: [{ page: share, image: expected }],
+    },
+    {
+      provider: provider((url) =>
+        Effect.succeed({
+          ...report(url),
+          tags: { "twitter:image": [expected] },
+          images: [
+            {
+              kind: "Open Graph",
+              status: "verified",
+              declared: actual,
+              url: actual,
+            },
+            {
+              kind: "X / Twitter",
+              status: "verified",
+              declared: expected,
+              url: actual,
+            },
+          ],
+        }),
+      ),
+    },
+  );
+  assert.equal(result._tag, "Success");
+  assert.deepEqual(state.order, [share, composer]);
+  assert.equal(result.success.targets[0].status, "verified");
+  assert.equal(result.success.targets[0].previewComparison.expected, expected);
+  assert.deepEqual(
+    result.success.targets[0].previewComparison.images.map(
+      ({ status, resolved }) => [status, resolved],
+    ),
+    [
+      ["mismatch", actual],
+      ["redirected", actual],
+    ],
+  );
+  assert.equal(result.success.targets[1].previewComparison, undefined);
+});
+
+test("invalid or unpaired expectations are refused before inspection", async () => {
+  const row = {
+    page: share,
+    image: "https://share.loftwah.com/brand/card.jpg",
+  };
+  for (const expectedImages of [
+    [{ ...row, page: composer }],
+    [row, row],
+    [{ ...row, image: row.image + "?token=hidden" }],
+  ]) {
+    const { result, state } = await run({ ...request(share), expectedImages });
+    assert.equal(result._tag, "Failure");
+    assert.equal(result.failure._tag, "InvalidBatch");
+    assert.equal(state.calls, 0);
+  }
+});

@@ -84,3 +84,57 @@ export function previewHandoff(fragment: string) {
     return null;
   }
 }
+
+function imageAddress(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    return publicUrl(value.trim()).href;
+  } catch {
+    return undefined;
+  }
+}
+
+export function compareShareImage(
+  report: {
+    images: readonly {
+      kind: string;
+      declared?: unknown;
+      url?: string;
+      status: string;
+    }[];
+    tags: Record<string, string[]>;
+  },
+  input: string,
+) {
+  const expected = imageAddress(input);
+  if (!expected) return null;
+  const images = ["Open Graph", "X / Twitter"].map((kind) => {
+    const image = report.images.find((entry) => entry.kind === kind);
+    const declared = imageAddress(image?.declared);
+    const resolved =
+      image?.status === "verified" ? imageAddress(image.url) : undefined;
+    const fallback =
+      kind === "X / Twitter" && !report.tags["twitter:image"]?.[0];
+    const status = !resolved
+      ? "unobserved"
+      : resolved === expected
+        ? "match"
+        : declared === expected
+          ? "redirected"
+          : "mismatch";
+    const result = {
+      unobserved: "Image could not be verified",
+      match: "Matches expected URL",
+      redirected: "Expected URL redirects to a different image address",
+      mismatch: "Different image URL",
+    }[status];
+    return {
+      label: fallback ? kind + " (Open Graph fallback)" : kind,
+      status,
+      result,
+      declared,
+      resolved,
+    };
+  });
+  return { expected, images };
+}

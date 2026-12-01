@@ -1,5 +1,5 @@
 // MIT. UI data contracts shared by rendering, export and tab-history recovery.
-import { publicUrl } from "./public-url.js";
+export { compareShareImage } from "./public-url.js";
 
 export interface Finding {
   status: "pass" | "fix" | "review";
@@ -163,38 +163,4 @@ export function inspectionReport(value: unknown): InspectionReport {
   )
     throw Error("The inspection evidence could not be read.");
   return value as InspectionReport;
-}
-
-function imageAddress(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  try {
-    return publicUrl(value.trim()).href;
-  } catch {
-    return undefined;
-  }
-}
-
-export function compareShareImage(report: InspectionReport, input: string) {
-  const expected = imageAddress(input);
-  if (!expected) return null;
-  const images = ["Open Graph", "X / Twitter"].map((kind) => {
-    const image = report.images.find((entry) => entry.kind === kind);
-    const declared = imageAddress(image?.declared);
-    const resolved =
-      image?.status === "verified" ? imageAddress(image.url) : undefined;
-    const fallback =
-      kind === "X / Twitter" && !report.tags["twitter:image"]?.[0];
-    let result = "Image could not be verified";
-    if (resolved === expected) result = "Matches expected URL";
-    else if (resolved && declared === expected)
-      result = "Expected URL redirects to a different image address";
-    else if (resolved) result = "Different image URL";
-    return {
-      label: fallback ? kind + " (Open Graph fallback)" : kind,
-      result,
-      declared,
-      resolved,
-    };
-  });
-  return { expected, images };
 }

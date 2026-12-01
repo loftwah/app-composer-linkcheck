@@ -20,6 +20,8 @@ import {
   target,
 } from "./inspection.ts";
 
+import { compareShareImage, publicUrl } from "./browser/public-url.ts";
+
 // One bounded release-check batch: a handful of public pages inspected with a
 // fixed concurrency, one permission check before any network read, and a typed
 // outcome per page. A batch report is not a durable journal; it is returned to
@@ -65,12 +67,19 @@ export interface BatchRequest {
   readonly contract: 1;
   readonly targets: readonly string[];
   readonly discovery?: boolean;
+  readonly expectedImages?: readonly {
+    readonly page: string;
+    readonly image: string;
+  }[];
 }
 
 export const BatchRequestSchema = Struct({
   contract: Literal(BATCH_CONTRACT),
   targets: SchemaArray(SchemaString),
   discovery: optional(SchemaBoolean),
+  expectedImages: optional(
+    SchemaArray(Struct({ page: SchemaString, image: SchemaString })),
+  ),
 });
 
 export interface TargetOutcome {
@@ -84,6 +93,9 @@ export interface TargetOutcome {
   readonly reconciled: boolean;
   readonly findings?: { pass: number; fix: number; review: number };
   readonly images?: { verified: number; failed: number; missing: number };
+  readonly previewComparison?: NonNullable<
+    ReturnType<typeof compareShareImage>
+  >;
   readonly bytes?: number;
 }
 
@@ -182,7 +194,7 @@ export function parseBatchRequest(
         () =>
           new InvalidBatch({
             message:
-              "Use contract 1 with a targets array of URL strings and an optional discovery boolean.",
+              "Use contract 1 with a targets array of URL strings and optional discovery and expectedImages fields.",
             field: "body",
           }),
       ),
@@ -366,7 +378,11 @@ function successOutcome(
   entry: AdmittedTarget,
   report: InspectionReport,
   attempts: number,
+  expectedImage?: string,
 ): TargetOutcome {
+  const previewComparison = expectedImage
+    ? compareShareImage(report, expectedImage)
+    : null;
   const findings = { pass: 0, fix: 0, review: 0 };
   for (const finding of report.findings) findings[finding.status] += 1;
   const images = { verified: 0, failed: 0, missing: 0 };
@@ -384,6 +400,7 @@ function successOutcome(
     message: `${report.findings.length} findings: ${findings.fix} to fix, ${findings.review} to review, ${findings.pass} passed. ${images.verified} share image${images.verified === 1 ? "" : "s"} verified.`,
     findings,
     images,
+    ...(previewComparison && { previewComparison }),
     bytes: report.htmlBytes,
     reconciled: attempts > 1,
     recovery:
@@ -397,7 +414,11 @@ function runTarget(
   inspector: InspectionService,
   entry: AdmittedTarget,
   discovery: boolean,
-  options: { timeout: Duration.Input; backoff: Duration.Input },
+  options: {
+    timeout: Duration.Input;
+    backoff: Duration.Input;
+    expectedImage?: string;
+  },
 ): Effect.Effect<TargetOutcome> {
   let attempts = 0;
   const attempt = Effect.suspend(() => {
@@ -429,7 +450,8 @@ function runTarget(
       Effect.fail(new InspectorDefect({ message: "The inspector failed." })),
     ),
     Effect.match({
-      onSuccess: (report) => successOutcome(entry, report, attempts),
+      onSuccess: (report) =>
+        successOutcome(entry, report, attempts, options.expectedImage),
       onFailure: (error) => failureOutcome(entry, error, Math.max(attempts, 1)),
     }),
   );
@@ -446,6 +468,29 @@ export function runBatch(
   return Effect.gen(function* () {
     const request = yield* parseBatchRequest(body);
     const admitted = yield* admitTargets(request);
+    const expectedImages = new Map<string, string>();
+    for (const { page, image } of request.expectedImages ?? []) {
+      if (!request.targets.includes(page) || expectedImages.has(page)) {
+        return yield* Effect.fail(
+          new InvalidBatch({
+            field: "expectedImages",
+            message:
+              "Use at most one expected image per listed target. Copy the page URL exactly from targets.",
+          }),
+        );
+      }
+      try {
+        expectedImages.set(page, publicUrl(image).href);
+      } catch {
+        return yield* Effect.fail(
+          new InvalidBatch({
+            field: "expectedImages",
+            message:
+              "Use a public HTTPS address for each expected image, without credentials or signed query parameters.",
+          }),
+        );
+      }
+    }
     const inspector = yield* Inspector;
     const scope = yield* ReviewedScope;
     const timeout = options.timeout ?? INSPECTION_TIMEOUT;
@@ -457,6 +502,7 @@ export function runBatch(
         runTarget(inspector, entry, request.discovery === true, {
           timeout,
           backoff: options.backoff ?? RETRY_BACKOFF,
+          expectedImage: expectedImages.get(entry.input),
         }),
       { concurrency },
     );
