@@ -80,3 +80,40 @@ export default {async fetch(){try { const r=await publicFetcher()('https://examp
     assert.equal(existsSync(root), false);
   }
 });
+
+test("public HEAD returns resource headers without opening inspection or counting page views", async () => {
+  const { default: worker } = await import("../src/worker.ts");
+  const requested = [];
+  const env = {
+    ASSETS: {
+      fetch(request) {
+        requested.push([request.method, new URL(request.url).pathname]);
+        const pathname = new URL(request.url).pathname;
+        if (pathname === "/missing.jpg") return new Response(null, { status: 404 });
+        return new Response(null, {
+          headers: { "Content-Type": pathname === "/" ? "text/html" : "image/jpeg" },
+        });
+      },
+    },
+  };
+  const head = (path) => worker.fetch(new Request("https://share.loftwah.com" + path, { method: "HEAD" }), env);
+  const homepage = await head("/");
+  assert.equal(homepage.status, 200);
+  assert.equal(homepage.headers.get("Content-Type"), "text/html");
+  assert.equal(homepage.body, null);
+  const image = await head("/brand/card.jpg");
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get("Content-Type"), "image/jpeg");
+  assert.equal(image.body, null);
+  assert.equal((await head("/missing.jpg")).status, 404);
+  const build = await head("/build.json");
+  assert.equal(build.status, 200);
+  assert.match(build.headers.get("Content-Type"), /application\/json/);
+  assert.equal(build.body, null);
+  for (const path of ["/api/inspect", "/api/inspect-batch", "/api/preview"]) {
+    const result = await head(path);
+    assert.equal(result.status, 405);
+    assert.equal(result.body, null);
+  }
+  assert.deepEqual(requested, [["HEAD", "/"], ["HEAD", "/brand/card.jpg"], ["HEAD", "/missing.jpg"]]);
+});

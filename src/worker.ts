@@ -135,6 +135,7 @@ const app = {
     const url = new URL(request.url);
     if (
       request.method !== "GET" &&
+      request.method !== "HEAD" &&
       !(
         ["/api/inspect", "/api/inspect-batch", "/api/preview"].includes(url.pathname) &&
         request.method === "POST"
@@ -270,7 +271,17 @@ const app = {
   },
 };
 
-export default {async fetch(request:Request,env:Env,context:ExecutionContext){
- const probe=health(request,'/healthz','linkcheck',sha);if(probe)return probe;
- const response=await app.fetch(request,env,context);if(pageEvent(request,response)==='app_open')publish(env,context,request,'app_open');return response;
-}};
+export default {
+  async fetch(request: Request, env: Env, context: ExecutionContext) {
+    const probe = health(request, "/healthz", "linkcheck", sha);
+    if (probe) return probe;
+    const response = await app.fetch(request, env, context);
+    if (request.method === "HEAD") {
+      return new Response(null, { status: response.status, headers: response.headers });
+    }
+    if (pageEvent(request, response) === "app_open") {
+      publish(env, context, request, "app_open");
+    }
+    return response;
+  },
+};
