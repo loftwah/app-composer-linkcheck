@@ -101,7 +101,15 @@ test("film byte ranges preserve the security wrapper and normal routes", async (
     new Request(`https://share.loftwah.com${path}`, { method: "HEAD" }),
     fixture,
   );
-  assert.equal(head.status, 405);
+  assert.equal(head.status, 200);
+  assert.equal(head.body, null);
+  assert.equal(head.headers.get("content-type"), "video/mp4");
+  assert.match(head.headers.get("content-security-policy"), /object-src 'none'/);
+  const put = await worker.fetch(
+    new Request(`https://share.loftwah.com${path}`, { method: "PUT" }),
+    fixture,
+  );
+  assert.equal(put.status, 405);
 });
 
 test("film range refuses a lengthless asset stream beyond its bound", async () => {
