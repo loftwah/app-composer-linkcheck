@@ -869,6 +869,7 @@ export function inspect(
         checkedAt: new Date().toISOString(),
         guidanceReviewed: "2026-10-13",
         diagnosticsReviewed: "2026-10-14",
+        requestedUrl: target(input).href,
         url: page.url,
         redirects: page.redirects,
         htmlBytes: page.bytes.length,

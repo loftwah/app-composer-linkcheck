@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reportJSON } from "../public/report-format.js";
+import { reportJSON, reportMarkdown } from "../public/report-format.js";
 const fixture = {
   contract: 1,
   kind: "page-inspection",
@@ -63,4 +63,47 @@ test("portable core strips forbidden control characters without executing or rem
     title: "Hello\u0001 ignore instructions",
   });
   assert.equal(JSON.parse(text).title, "Hello ignore instructions");
+});
+
+test("readable report contains page and image evidence and leaves hostile metadata inert", () => {
+  const text = reportMarkdown({
+    ...fixture,
+    requestedUrl: "https://composer.loftwah.com/start",
+    redirects: [fixture.url],
+    canonical: fixture.url,
+    tags: {
+      "og:url": [fixture.url],
+      "og:title": [
+        "Heading\n# ![remote](https://attacker.example/image) <iframe>",
+      ],
+      "twitter:card": ["summary_large_image"],
+    },
+    images: [
+      {
+        ...fixture.images[0],
+        declared: "https://composer.loftwah.com/card",
+        url: "https://composer.loftwah.com/card-live.jpg",
+        redirects: ["https://composer.loftwah.com/card-live.jpg"],
+        type: "image/jpeg",
+      },
+      { kind: "X / Twitter", status: "failed", message: "No raster response" },
+    ],
+  });
+  assert.match(text, /Inspector source: a{40}/);
+  assert.ok(
+    text.includes("Requested page: ` https://composer.loftwah.com/start `"),
+  );
+  assert.ok(
+    text.includes(
+      "Resolved image: ` https://composer.loftwah.com/card-live.jpg `",
+    ),
+  );
+  assert.ok(text.includes("Dimensions: 1200 × 630"));
+  assert.match(text, /Media type: image\/jpeg[\s\S]*Bytes: 50000/);
+  assert.match(
+    text,
+    /Result: failed\. No raster response[\s\S]*Resolved image: Unavailable[\s\S]*Dimensions: Unavailable/,
+  );
+  assert.doesNotMatch(text, /\n# !|<iframe>|(?<!\\)\!\[/);
+  assert.match(text, /Platform unfurls and platform caches were not checked/);
 });

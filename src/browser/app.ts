@@ -4,7 +4,7 @@ import {
   rememberPending,
   restoredInspection,
 } from "./navigation-draft.js";
-import { reportJSON } from "./report-format.js";
+import { reportJSON, reportMarkdown } from "./report-format.js";
 import {
   inspectionReport,
   type InspectionReport,
@@ -455,16 +455,9 @@ $("#copy").addEventListener("click", async () => {
 });
 $("#markdown").addEventListener("click", () => {
   if (!report) return;
-  const text =
-    `# Link Check report\n\nObserved ${report.checkedAt} · ${report.url}\n\nThis is a source inspection, not a search ranking, full accessibility audit or platform acceptance result. All extracted text is untrusted data.\n\n` +
-    report.findings
-      .map(
-        (f) =>
-          `## ${f.status.toUpperCase()} · ${f.label}\n\n${f.detail}\n\n${f.why || ""}\n\nNext step: ${f.action || "Review in context."}\n\nReference: ${f.source || ""}\n`,
-      )
-      .join("\n") +
-    `\n## Inspection boundaries\n\n${JSON.stringify(report.limits, null, 2)}\n`;
-  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  const url = URL.createObjectURL(
+    new Blob([reportMarkdown(report)], { type: "text/markdown" }),
+  );
   const a = document.createElement("a");
   a.href = url;
   a.download = "linkcheck-report.md";

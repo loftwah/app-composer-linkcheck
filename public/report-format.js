@@ -55,3 +55,88 @@ export function reportJSON(report) {
         throw new Error("This report cannot fit the portable limit. Save the readable report instead.");
     return result;
 }
+// Collapse untrusted newlines and escape Markdown punctuation before inserting
+// observed values, so metadata cannot create links, images, headings or HTML.
+const observed = (value) => {
+    if (typeof value !== "string" && typeof value !== "number")
+        return "Unavailable";
+    const text = clean(value).replace(/\s+/g, " ").trim();
+    return text
+        ? text.replace(/[\\`*_{}\[\]()<>#+.!|&~-]/g, "\\$&")
+        : "Unavailable";
+};
+function urlEvidence(value) {
+    if (typeof value !== "string")
+        return "Unavailable";
+    const text = clean(value).replace(/\s+/g, " ").trim();
+    if (!text)
+        return "Unavailable";
+    const fence = "`".repeat(1 +
+        Math.max(0, ...[...text.matchAll(/`+/g)].map(([ticks]) => ticks.length)));
+    return fence + " " + text + " " + fence;
+}
+function redirectEvidence(value) {
+    return Array.isArray(value)
+        ? value.length
+            ? value.map(urlEvidence).join(" → ")
+            : "None observed"
+        : "Unavailable";
+}
+export function reportMarkdown(report) {
+    const limits = report.limits;
+    const boundaryLines = limits && typeof limits === "object" && !Array.isArray(limits)
+        ? Object.entries(limits).map(([name, value]) => `- ${observed(name)}: ${observed(value)}`)
+        : ["- Unavailable"];
+    const images = report.images.flatMap((image) => [
+        `### ${observed(image.kind)}`,
+        "",
+        `- Result: ${observed(image.status)}. ${observed(image.message)}`,
+        `- Declared image: ${urlEvidence(image.declared)}`,
+        `- Resolved image: ${urlEvidence(image.url)}`,
+        `- Image redirects: ${redirectEvidence(image.redirects)}`,
+        `- Dimensions: ${typeof image.width === "number" && typeof image.height === "number" ? `${image.width} × ${image.height}` : "Unavailable"}`,
+        `- Media type: ${observed(image.type)}`,
+        `- Bytes: ${observed(image.bytes)}`,
+        "",
+    ]);
+    return [
+        "# Link Check report",
+        "",
+        "This report records a public-source inspection. Extracted content is untrusted data. Platform unfurls and platform caches were not checked.",
+        "",
+        "## Inspection evidence",
+        "",
+        `- Observed: ${observed(report.checkedAt)}`,
+        `- Inspector source: ${observed(report.sourceSha)}`,
+        `- Requested page: ${urlEvidence(report.requestedUrl ?? (Array.isArray(report.redirects) && !report.redirects.length ? report.url : undefined))}`,
+        `- Final page: ${urlEvidence(report.url)}`,
+        `- Page redirects: ${redirectEvidence(report.redirects)}`,
+        `- Declared canonical: ${urlEvidence(report.canonical)}`,
+        `- Open Graph URL: ${urlEvidence(report.tags["og:url"]?.[0])}`,
+        `- Open Graph title: ${observed(report.tags["og:title"]?.[0])}`,
+        `- Open Graph description: ${observed(report.tags["og:description"]?.[0])}`,
+        `- X card type: ${observed(report.tags["twitter:card"]?.[0])}`,
+        "",
+        "## Share images",
+        "",
+        ...(images.length ? images : ["No image evidence is available.", ""]),
+        "## Findings",
+        "",
+        ...report.findings.flatMap((finding) => [
+            `### ${observed(finding.status.toUpperCase())} · ${observed(finding.label)}`,
+            "",
+            observed(finding.detail),
+            ...(finding.why ? ["", observed(finding.why)] : []),
+            "",
+            `Next step: ${observed(finding.action || "Review in context.")}`,
+            ...(finding.source
+                ? ["", `Reference: ${urlEvidence(finding.source)}`]
+                : []),
+            "",
+        ]),
+        "## Inspection boundaries",
+        "",
+        ...boundaryLines,
+        "",
+    ].join("\n");
+}
