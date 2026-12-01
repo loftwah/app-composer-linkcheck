@@ -143,19 +143,24 @@ function renderExpectedImage() {
     results.hidden = !comparison;
     if (!comparison)
         return;
-    for (const item of comparison.images) {
+    const [graph, x] = comparison.images;
+    const rows = graph.declared === x.declared && graph.resolved === x.resolved
+        ? [{ ...graph, label: "Both previews" }]
+        : comparison.images;
+    for (const { label, declared, resolved } of rows) {
         const row = document.createElement("li");
-        const label = document.createElement("strong");
-        label.textContent = item.label;
-        const urls = document.createElement("span");
-        const declared = item.declared
-            ? "Declared: " + item.declared
-            : "Declared address unavailable";
-        const resolved = item.resolved
-            ? "Resolved: " + item.resolved
-            : "Resolved address unavailable";
-        urls.textContent = declared + " · " + resolved;
-        row.append(label, " ", urls);
+        const heading = document.createElement("strong");
+        heading.textContent = label + ": ";
+        row.append(heading);
+        if (resolved && declared && resolved !== declared) {
+            row.append("Declared " + declared, document.createElement("br"), "Resolved " + resolved);
+        }
+        else {
+            row.append(resolved ??
+                (declared
+                    ? "Unverified declaration " + declared
+                    : "Image address unavailable"));
+        }
         results.append(row);
     }
 }

@@ -526,9 +526,6 @@ footer p {
   .preview-heading {
     align-items: start;
   }
-  .preview-heading label {
-    max-width: 190px;
-  }
   .findings li {
     display: block;
   }
@@ -537,6 +534,15 @@ footer p {
   }
   .preview[data-shape="chat"] img {
     width: 80px;
+  }
+}
+@media (max-width: 480px) {
+  .preview-heading {
+    display: grid;
+    gap: 12px;
+  }
+  .preview-heading label {
+    max-width: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -639,13 +645,14 @@ footer p {
 }
 .expected-preview label {
   display: block;
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0.25rem;
 }
 .expected-preview input {
   width: 100%;
   box-sizing: border-box;
 }
 .expected-preview ul {
+  padding-inline-start: 1.25rem;
   overflow-wrap: anywhere;
 }
 .expected-preview li + li {
