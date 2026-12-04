@@ -180,6 +180,7 @@ export type Finding = {
   source?: string;
 };
 type ImageReport = {
+  sha256?: string;
   kind: string;
   declared?: string;
   url?: string;
@@ -818,6 +819,10 @@ export function inspect(
             bytes: image.bytes.length,
             type: image.type,
             redirects: image.redirects,
+            sha256: Array.from(
+              new Uint8Array(await crypto.subtle.digest("SHA-256", image.bytes)),
+              (byte) => byte.toString(16).padStart(2, "0"),
+            ).join(""),
             message: "Public image response and file dimensions inspected.",
           });
         } catch (error) {

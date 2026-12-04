@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { boundedFetch, target, inspect } from "../src/inspection.ts";
 const signal = () => new AbortController().signal;
@@ -131,7 +132,9 @@ test("actual bytes determine dimensions; different X and OG assets remain separa
   );
   assert.equal(report.images[0].width, 1);
   assert.equal(report.images[0].status, "verified");
+  assert.equal(report.images[0].sha256, createHash("sha256").update(png).digest("hex"));
   assert.equal(report.images[1].status, "failed");
+  assert.equal(report.images[1].sha256, undefined);
   assert.equal(urls.length, 3);
   assert.equal(report.limits.platformUnfurl, "not-verified");
 });

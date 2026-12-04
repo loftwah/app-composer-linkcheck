@@ -158,3 +158,25 @@ test("preview handoff preserves separate page and image identities and rejects p
   );
   assert.equal(previewHandoff("#ordinary"), null);
 });
+
+test("image bytes are checked independently of the URL and absent fingerprints stay unavailable", () => {
+  const url = "https://composer.loftwah.com/card.jpg";
+  const expected = "a".repeat(64);
+  const actual = "b".repeat(64);
+  const report = {
+    ...fixture,
+    tags: {},
+    images: [
+      { ...fixture.images[0], url, sha256: actual },
+      { kind: "X / Twitter", status: "verified", url },
+    ],
+  };
+  const markdown = reportMarkdown(report, url, expected.toUpperCase());
+  assert.match(markdown, /Matches expected URL/);
+  assert.match(markdown, /Open Graph: Image bytes differ/);
+  assert.match(markdown, /X \/ Twitter: Image fingerprint unavailable/);
+  assert.ok(markdown.includes("Inspected image SHA-256: " + actual));
+  assert.equal(JSON.parse(reportJSON(report)).images[0].sha256, actual);
+  assert.match(reportMarkdown(report, "", actual), /Open Graph: Image bytes match/);
+  assert.doesNotMatch(reportMarkdown(report, url, actual + "0"), /Expected image bytes/);
+});

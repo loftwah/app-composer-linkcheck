@@ -1,5 +1,5 @@
 // Generated from checked TypeScript; edit src/browser or src/publisher.mts. MIT.
-import { compareShareImage, } from "./inspection-report.js";
+import { compareShareImage, compareShareImageBytes, } from "./inspection-report.js";
 const CAP = 64 * 1024;
 const clean = (value) => String(value ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "");
 const serialize = (value) => JSON.stringify(value, null, 2) + "\n";
@@ -37,7 +37,7 @@ export function reportJSON(report) {
     if (fits(result))
         return result;
     core.title = core.title.slice(0, 400);
-    core.images = core.images.map(({ kind, status, message, width, height, bytes, type }) => ({
+    core.images = core.images.map(({ kind, status, message, width, height, bytes, type, sha256 }) => ({
         kind,
         status,
         message: message.slice(0, 400),
@@ -45,6 +45,7 @@ export function reportJSON(report) {
         height,
         bytes,
         type,
+        sha256,
     }));
     core.findings = core.findings.map((f) => ({
         ...f,
@@ -83,8 +84,9 @@ function redirectEvidence(value) {
             : "None observed"
         : "Unavailable";
 }
-export function reportMarkdown(report, expectedImage = "") {
+export function reportMarkdown(report, expectedImage = "", expectedSha256 = "") {
     const comparison = compareShareImage(report, expectedImage);
+    const byteComparison = compareShareImageBytes(report, expectedSha256);
     const limits = report.limits;
     const boundaryLines = limits && typeof limits === "object" && !Array.isArray(limits)
         ? Object.entries(limits).map(([name, value]) => `- ${observed(name)}: ${observed(value)}`)
@@ -99,6 +101,7 @@ export function reportMarkdown(report, expectedImage = "") {
         `- Dimensions: ${typeof image.width === "number" && typeof image.height === "number" ? `${image.width} × ${image.height}` : "Unavailable"}`,
         `- Media type: ${observed(image.type)}`,
         `- Bytes: ${observed(image.bytes)}`,
+        `- Inspected image SHA-256: ${observed(image.sha256)}`,
         "",
     ]);
     return [
@@ -128,6 +131,15 @@ export function reportMarkdown(report, expectedImage = "") {
                 "",
                 `- Intended URL: ${urlEvidence(comparison.expected)}`,
                 ...comparison.images.map((item) => `- ${observed(item.label)}: ${observed(item.result)}`),
+                "",
+            ]
+            : []),
+        ...(byteComparison
+            ? [
+                "## Expected image bytes",
+                "",
+                `- Expected SHA-256: ${byteComparison.expected}`,
+                ...byteComparison.images.map(({ kind, result }) => `- ${kind}: ${result}`),
                 "",
             ]
             : []),

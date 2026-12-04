@@ -138,3 +138,35 @@ export function compareShareImage(
   });
   return { expected, images };
 }
+
+export function imageSha256(value: unknown) {
+  if (typeof value !== "string") return undefined;
+  const digest = value.trim();
+  return /^[a-f0-9]{64}$/i.test(digest) ? digest.toLowerCase() : undefined;
+}
+
+export function compareShareImageBytes(
+  report: {
+    images: readonly { kind: string; status: string; sha256?: unknown }[];
+  },
+  input: string,
+) {
+  const expected = imageSha256(input);
+  if (!expected) return null;
+  return {
+    expected,
+    images: ["Open Graph", "X / Twitter"].map((kind) => {
+      const image = report.images.find((entry) => entry.kind === kind);
+      const observed =
+        image?.status === "verified" ? imageSha256(image.sha256) : undefined;
+      return {
+        kind,
+        result: !observed
+          ? "Image fingerprint unavailable"
+          : observed === expected
+            ? "Image bytes match"
+            : "Image bytes differ",
+      };
+    }),
+  };
+}

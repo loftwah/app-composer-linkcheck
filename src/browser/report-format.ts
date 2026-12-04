@@ -1,5 +1,6 @@
 import {
   compareShareImage,
+  compareShareImageBytes,
   type InspectionReport,
   type PortableReport,
 } from "./inspection-report.js";
@@ -41,7 +42,7 @@ export function reportJSON(report: PortableReport) {
   if (fits(result)) return result;
   core.title = core.title.slice(0, 400);
   core.images = core.images.map(
-    ({ kind, status, message, width, height, bytes, type }) => ({
+    ({ kind, status, message, width, height, bytes, type, sha256 }) => ({
       kind,
       status,
       message: message.slice(0, 400),
@@ -49,6 +50,7 @@ export function reportJSON(report: PortableReport) {
       height,
       bytes,
       type,
+      sha256,
     }),
   );
   core.findings = core.findings.map((f) => ({
@@ -94,8 +96,13 @@ function redirectEvidence(value: unknown) {
     : "Unavailable";
 }
 
-export function reportMarkdown(report: InspectionReport, expectedImage = "") {
+export function reportMarkdown(
+  report: InspectionReport,
+  expectedImage = "",
+  expectedSha256 = "",
+) {
   const comparison = compareShareImage(report, expectedImage);
+  const byteComparison = compareShareImageBytes(report, expectedSha256);
   const limits = report.limits;
   const boundaryLines =
     limits && typeof limits === "object" && !Array.isArray(limits)
@@ -113,6 +120,7 @@ export function reportMarkdown(report: InspectionReport, expectedImage = "") {
     `- Dimensions: ${typeof image.width === "number" && typeof image.height === "number" ? `${image.width} × ${image.height}` : "Unavailable"}`,
     `- Media type: ${observed(image.type)}`,
     `- Bytes: ${observed(image.bytes)}`,
+    `- Inspected image SHA-256: ${observed(image.sha256)}`,
     "",
   ]);
   return [
@@ -143,6 +151,17 @@ export function reportMarkdown(report: InspectionReport, expectedImage = "") {
           `- Intended URL: ${urlEvidence(comparison.expected)}`,
           ...comparison.images.map(
             (item) => `- ${observed(item.label)}: ${observed(item.result)}`,
+          ),
+          "",
+        ]
+      : []),
+    ...(byteComparison
+      ? [
+          "## Expected image bytes",
+          "",
+          `- Expected SHA-256: ${byteComparison.expected}`,
+          ...byteComparison.images.map(
+            ({ kind, result }) => `- ${kind}: ${result}`,
           ),
           "",
         ]

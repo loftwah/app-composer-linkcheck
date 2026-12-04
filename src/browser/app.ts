@@ -8,6 +8,7 @@ import {
 import { reportJSON, reportMarkdown } from "./report-format.js";
 import {
   compareShareImage,
+  compareShareImageBytes,
   inspectionReport,
   type InspectionReport,
 } from "./inspection-report.js";
@@ -26,6 +27,12 @@ const elements = {
     document.querySelector<HTMLElement>("#image-dimensions")!,
   "#expected-image":
     document.querySelector<HTMLInputElement>("#expected-image")!,
+  "#expected-image-sha256": document.querySelector<HTMLInputElement>(
+    "#expected-image-sha256",
+  )!,
+  "#expected-image-sha256-status": document.querySelector<HTMLElement>(
+    "#expected-image-sha256-status",
+  )!,
   "#expected-image-status": document.querySelector<HTMLElement>(
     "#expected-image-status",
   )!,
@@ -200,6 +207,24 @@ function renderExpectedImage() {
   }
 }
 $("#expected-image").addEventListener("input", renderExpectedImage);
+function renderExpectedImageBytes() {
+  const field = $("#expected-image-sha256");
+  const value = field.value.trim();
+  const comparison =
+    report && value ? compareShareImageBytes(report, value) : null;
+  field.setAttribute(
+    "aria-invalid",
+    String(Boolean(report && value && !comparison)),
+  );
+  $("#expected-image-sha256-status").textContent = comparison
+    ? comparison.images
+        .map(({ kind, result }) => `${kind}: ${result}`)
+        .join(". ") + "."
+    : report && value
+      ? "Enter a 64-character SHA-256 fingerprint."
+      : "";
+}
+$("#expected-image-sha256").addEventListener("input", renderExpectedImageBytes);
 
 function identity() {
   if (!report) return;
@@ -250,6 +275,8 @@ function clearReport() {
   $("#site-icon").removeAttribute("src");
   report = undefined;
   $("#expected-image").value = "";
+  $("#expected-image-sha256").value = "";
+  renderExpectedImageBytes();
   renderExpectedImage();
   $("#report").hidden = true;
   for (const selector of [
@@ -530,9 +557,18 @@ $("#copy").addEventListener("click", async () => {
 $("#markdown").addEventListener("click", () => {
   if (!report) return;
   const url = URL.createObjectURL(
-    new Blob([reportMarkdown(report, $("#expected-image").value)], {
-      type: "text/markdown",
-    }),
+    new Blob(
+      [
+        reportMarkdown(
+          report,
+          $("#expected-image").value,
+          $("#expected-image-sha256").value,
+        ),
+      ],
+      {
+        type: "text/markdown",
+      },
+    ),
   );
   const a = document.createElement("a");
   a.href = url;
