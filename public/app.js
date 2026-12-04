@@ -3,7 +3,7 @@ import { previewHandoff } from "./public-url.js";
 import { PreviewImages } from "./preview-images.js";
 import { rememberReport, rememberPending, restoredInspection, } from "./navigation-draft.js";
 import { reportJSON, reportMarkdown } from "./report-format.js";
-import { compareShareImage, inspectionReport, } from "./inspection-report.js";
+import { compareShareImage, compareShareImageBytes, inspectionReport, } from "./inspection-report.js";
 const elements = {
     "#theme": document.querySelector("#theme"),
     "#platform": document.querySelector("#platform"),
@@ -15,6 +15,8 @@ const elements = {
     "#image-proof": document.querySelector("#image-proof"),
     "#image-dimensions": document.querySelector("#image-dimensions"),
     "#expected-image": document.querySelector("#expected-image"),
+    "#expected-image-sha256": document.querySelector("#expected-image-sha256"),
+    "#expected-image-sha256-status": document.querySelector("#expected-image-sha256-status"),
     "#expected-image-status": document.querySelector("#expected-image-status"),
     "#expected-image-results": document.querySelector("#expected-image-results"),
     "#site-icon": document.querySelector("#site-icon"),
@@ -169,6 +171,20 @@ function renderExpectedImage() {
     }
 }
 $("#expected-image").addEventListener("input", renderExpectedImage);
+function renderExpectedImageBytes() {
+    const field = $("#expected-image-sha256");
+    const value = field.value.trim();
+    const comparison = report && value ? compareShareImageBytes(report, value) : null;
+    field.setAttribute("aria-invalid", String(Boolean(report && value && !comparison)));
+    $("#expected-image-sha256-status").textContent = comparison
+        ? comparison.images
+            .map(({ kind, result }) => `${kind}: ${result}`)
+            .join(". ") + "."
+        : report && value
+            ? "Enter a 64-character SHA-256 fingerprint."
+            : "";
+}
+$("#expected-image-sha256").addEventListener("input", renderExpectedImageBytes);
 function identity() {
     if (!report)
         return;
@@ -219,6 +235,8 @@ function clearReport() {
     $("#site-icon").removeAttribute("src");
     report = undefined;
     $("#expected-image").value = "";
+    $("#expected-image-sha256").value = "";
+    renderExpectedImageBytes();
     renderExpectedImage();
     $("#report").hidden = true;
     for (const selector of [
@@ -484,7 +502,9 @@ $("#copy").addEventListener("click", async () => {
 $("#markdown").addEventListener("click", () => {
     if (!report)
         return;
-    const url = URL.createObjectURL(new Blob([reportMarkdown(report, $("#expected-image").value)], {
+    const url = URL.createObjectURL(new Blob([
+        reportMarkdown(report, $("#expected-image").value, $("#expected-image-sha256").value),
+    ], {
         type: "text/markdown",
     }));
     const a = document.createElement("a");

@@ -341,6 +341,11 @@
               <p id="expected-image-help" class="small">Paste the address you meant to publish. Link Check compares it here without requesting it.</p>
               <p id="expected-image-status" role="status"></p>
               <ul id="expected-image-results" class="small" hidden></ul>
+              <label for="expected-image-sha256">Expected image SHA-256</label>
+              <input id="expected-image-sha256" type="text" maxlength="128" autocomplete="off"
+                autocapitalize="none" spellcheck="false" aria-describedby="expected-image-sha256-help expected-image-sha256-status" />
+              <p id="expected-image-sha256-help" class="small">Paste the fingerprint from your release receipt to compare with the bytes Link Check inspected.</p>
+              <p id="expected-image-sha256-status" role="status"></p>
             </details>
           </section>
         </div>

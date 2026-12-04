@@ -1,5 +1,6 @@
 // MIT. UI data contracts shared by rendering, export and tab-history recovery.
-export { compareShareImage } from "./public-url.js";
+import { imageSha256 } from "./public-url.js";
+export { compareShareImage, compareShareImageBytes } from "./public-url.js";
 
 export interface Finding {
   status: "pass" | "fix" | "review";
@@ -19,6 +20,7 @@ export interface ReportImage {
   width?: number;
   height?: number;
   bytes?: number;
+  sha256?: string;
   type?: string;
   [key: string]: unknown;
 }
@@ -78,6 +80,7 @@ function image(value: unknown): boolean {
     typeof value.status === "string" &&
     optionalText(value, ["message", "type"]) &&
     optionalNumber(value, ["width", "height", "bytes"]) &&
+    (value.sha256 === undefined || Boolean(imageSha256(value.sha256))) &&
     (value.url === undefined || https(value.url)) &&
     (value.status !== "verified" || https(value.url))
   );

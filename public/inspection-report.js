@@ -1,6 +1,7 @@
 // Generated from checked TypeScript; edit src/browser or src/publisher.mts. MIT.
 // MIT. UI data contracts shared by rendering, export and tab-history recovery.
-export { compareShareImage } from "./public-url.js";
+import { imageSha256 } from "./public-url.js";
+export { compareShareImage, compareShareImageBytes } from "./public-url.js";
 const object = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 const https = (value) => {
     if (typeof value !== "string")
@@ -24,6 +25,7 @@ function image(value) {
         typeof value.status === "string" &&
         optionalText(value, ["message", "type"]) &&
         optionalNumber(value, ["width", "height", "bytes"]) &&
+        (value.sha256 === undefined || Boolean(imageSha256(value.sha256))) &&
         (value.url === undefined || https(value.url)) &&
         (value.status !== "verified" || https(value.url)));
 }
