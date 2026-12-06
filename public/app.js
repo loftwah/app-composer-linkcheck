@@ -6,6 +6,7 @@ import { reportJSON, reportMarkdown } from "./report-format.js";
 import { compareShareImage, compareShareImageBytes, inspectionReport, } from "./inspection-report.js";
 const elements = {
     "#theme": document.querySelector("#theme"),
+    "#solid-controls": document.querySelector("#solid-controls"),
     "#platform": document.querySelector("#platform"),
     "#preview": document.querySelector("#preview"),
     "#preview-title": document.querySelector("#preview-title"),
@@ -85,6 +86,28 @@ $("#theme").addEventListener("click", () => {
     }
     catch { }
     themeLabel();
+});
+const materialKey = "linkcheck:control-material";
+const material = $("#solid-controls");
+function setSolidControls(solid) {
+    document.documentElement.dataset.material = solid ? "solid" : "system";
+    material.setAttribute("aria-pressed", String(solid));
+}
+try {
+    setSolidControls(localStorage.getItem(materialKey) === "solid");
+}
+catch {
+    setSolidControls(false);
+}
+material.addEventListener("click", () => {
+    const solid = material.getAttribute("aria-pressed") !== "true";
+    setSolidControls(solid);
+    try {
+        localStorage.setItem(materialKey, solid ? "solid" : "system");
+    }
+    catch {
+        // The choice still applies to this page when browser storage is unavailable.
+    }
 });
 function preview() {
     if (!report)
@@ -359,7 +382,10 @@ $("#inspect").addEventListener("submit", async (event) => {
             : error.message;
         if (previous) {
             renderReport(previous);
-            message += ` The last completed report for ${new URL(previous.url).hostname} is available to export below.`;
+            const previousHost = new URL(previous.url).hostname;
+            $("#report-title").textContent =
+                `Last completed inspection · ${previousHost}`;
+            message += ` The last completed report for ${previousHost} is available to export below.`;
         }
         else {
             clearReport();
