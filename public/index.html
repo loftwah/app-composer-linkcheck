@@ -278,11 +278,14 @@
             <h2 id="report-title">Inspection</h2>
             <p id="checked" class="small"></p>
           </div>
-          <div class="report-actions">
+          <div class="report-actions" role="group" aria-label="Report actions">
             <button id="copy" class="secondary">Copy agent review</button
             ><button id="markdown" class="secondary">
               Save readable report</button
             ><button id="export" class="secondary">Export JSON</button>
+            <button id="solid-controls" class="secondary" type="button" aria-label="Solid controls" aria-pressed="false">
+              <span class="material-check" aria-hidden="true"></span>Solid
+            </button>
           </div>
         </div>
         <div class="workbench">

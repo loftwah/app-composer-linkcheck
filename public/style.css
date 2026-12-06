@@ -658,3 +658,56 @@ footer p {
 .expected-preview li + li {
   margin-top: 0.4rem;
 }
+
+.report-actions {
+  max-inline-size: 100%;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(12 14 18 / 13%);
+}
+
+.report-actions button {
+  max-inline-size: 100%;
+  min-block-size: 44px;
+}
+
+.material-check {
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 10px;
+  margin-inline-end: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  visibility: hidden;
+}
+
+.report-actions button[aria-pressed="true"] .material-check {
+  visibility: visible;
+}
+
+#site-details dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    :root:not([data-material="solid"]) .report-actions {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(9px);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .report-actions {
+    border-color: ButtonText;
+    background: Canvas;
+    box-shadow: none;
+  }
+}
