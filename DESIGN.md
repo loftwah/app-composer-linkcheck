@@ -1,6 +1,6 @@
 # Design
 
-Reviewed 13 October 2026; artwork and recovery reviewed 17 October 2026. Link Check is an Operate surface within App Composer’s existing visual identity: charcoal/ivory, signal orange, self-hosted Space Grotesk headings and native sans controls. Preserve native forms, predictable keyboard focus, saved themes and useful density.
+Reviewed 13 October 2026; artwork and recovery reviewed 17 October 2026. Link Check is an Operate surface within App Composer’s existing visual identity: charcoal, neutral white and grey, signal orange, self-hosted Space Grotesk headings and native sans controls. Preserve native forms, predictable keyboard focus, saved themes and useful density.
 
 The public social card uses a cyan field and enlarges the page, magnifying glass and bolt from Link Check's own mark. Its 1200 × 630 JPEG lives at `/brand/linkcheck-share-inspection-20261201.jpg`. The headline and mark stay in frame at a 16:9 centre crop. Keep the canonical homepage and use a new image filename whenever the pixels change.
 

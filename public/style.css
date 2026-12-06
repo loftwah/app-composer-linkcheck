@@ -18,12 +18,12 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #faf9f7;
+  --bg: #ffffff;
   --fg: #22252b;
   --muted: #5c616a;
-  --surface: #efeeea;
+  --surface: #f2f2f2;
   --field: #fff;
-  --border: #d3d1cc;
+  --border: #d3d3d3;
   --control: #747983;
   --accent: var(--composer-accent);
   --good: #246b43;
@@ -70,7 +70,7 @@ header {
   margin-top: 3px;
 }
 .brand img {
-  background: #faf9f7;
+  background: #ffffff;
   border-radius: 6px;
 }
 nav {
@@ -267,7 +267,7 @@ button:disabled {
 }
 .site-heading img {
   object-fit: contain;
-  background: #faf9f7;
+  background: #ffffff;
   border-radius: 8px;
   padding: 4px;
 }
