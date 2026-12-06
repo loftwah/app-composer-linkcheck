@@ -159,7 +159,8 @@ select {
   margin-top: 8px;
   font-size: 14px;
 }
-button {
+button,
+.composer-review-link {
   min-height: 48px;
   padding: 12px 20px;
   cursor: pointer;
@@ -175,10 +176,17 @@ button:not(.secondary):hover {
 button:not(.secondary):active {
   background: var(--composer-action-pressed);
 }
-button.secondary {
+button.secondary,
+.composer-review-link {
   background: transparent;
   border-color: var(--control);
   color: var(--fg);
+}
+.composer-review-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 button:disabled {
   opacity: 0.65;
@@ -610,7 +618,8 @@ footer p {
   .report-actions {
     width: 100%;
   }
-  .report-actions button {
+  .report-actions button,
+  .report-actions .composer-review-link {
     flex: 1 1 140px;
   }
   .check-filters label {
