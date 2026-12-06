@@ -64,6 +64,7 @@ const handoff = previewHandoff(location.hash);
 let report;
 let controller;
 let generation = 0;
+let copyAttempt = 0;
 let leaving = false;
 try {
     if (localStorage.getItem("linkcheck-theme") === "light")
@@ -513,12 +514,23 @@ function portableReport() {
 $("#copy").addEventListener("click", async () => {
     if (!report)
         return;
+    const copiedReport = report;
+    const inspection = generation;
+    const attempt = ++copyAttempt;
+    const isCurrentCopy = () => !leaving &&
+        report === copiedReport &&
+        generation === inspection &&
+        copyAttempt === attempt;
     try {
         await navigator.clipboard.writeText(agentText());
+        if (!isCurrentCopy())
+            return;
         $("#status").textContent =
             "Agent review copied. Paste it into your coding agent; it grants no execution permission.";
     }
     catch {
+        if (!isCurrentCopy())
+            return;
         $("#agent-review-details").open = true;
         $("#agent-review-details").scrollIntoView({ block: "start" });
         $("#status").textContent =
