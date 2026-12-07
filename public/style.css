@@ -52,7 +52,6 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  border-bottom: 1px solid var(--border);
 }
 .brand {
   font:
@@ -254,7 +253,6 @@ button:disabled {
   align-items: start;
   gap: 24px;
   padding: 24px 0;
-  border-bottom: 1px solid var(--border);
 }
 .report-heading h2 {
   margin-bottom: 6px;
@@ -303,7 +301,6 @@ dd {
 }
 .icon-evidence p {
   font-size: 13px;
-  border-top: 1px solid var(--border);
   padding: 12px 0;
   margin: 0;
   overflow-wrap: anywhere;
@@ -371,7 +368,6 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 .page-checks {
-  border-top: 1px solid var(--border);
   padding-top: 28px;
 }
 .findings {
@@ -384,7 +380,6 @@ dd {
   grid-template-columns: 210px 1fr;
   gap: 24px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--border);
 }
 .findings strong {
   font-size: 14px;
@@ -424,7 +419,6 @@ summary {
 }
 .guidance {
   margin: 24px 0;
-  border-top: 1px solid var(--border);
   padding-top: 8px;
 }
 .guidance > summary {
@@ -446,7 +440,6 @@ summary {
 footer {
   margin: 36px 0 0;
   padding: 24px 0;
-  border-top: 1px solid var(--border);
   font-size: 13px;
   color: var(--muted);
 }
