@@ -756,7 +756,7 @@ footer p {
   }
 }
 
-@media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   :root:not([data-material="solid"]) {
     --sky-base: #10171d;
     --wash: #143543;
