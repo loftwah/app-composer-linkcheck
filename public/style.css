@@ -814,3 +814,75 @@ footer p {
   .discovery-option input { margin: 1px 0 0; }
   .discovery-option .small { grid-column: 2; }
 }
+
+@media screen {
+  main#main { padding-top: 20px; }
+  main .intro h1 { margin-top: 0; font-size: clamp(2.1rem,4.1vw,4.25rem); line-height: 1.02; }
+  main .intro p { font-size: 17px; line-height: 1.45; }
+  main #inspect { margin: 0; min-width: 0; }
+  main #inspect .discovery-option { margin-block: 14px; }
+  main #empty { margin-top: 0; gap: 28px; padding-top: 16px; }
+  main #empty figure { max-width: 320px; }
+  main #empty img { border-radius: 22px; }
+  main #empty figcaption { margin-top: 20px; }
+  @media (min-width:960px) {
+    main#main { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap: 0 38px; align-items: center; }
+    main#main > :not(.intro,#inspect) { grid-column: 1/-1; min-width: 0; }
+    main .intro p { margin-bottom: 0; }
+    main #empty { grid-template-columns: minmax(0,1fr) minmax(280px,40%); }
+    main #empty h2 { font-size: clamp(28px,3vw,42px); }
+  }
+  @media (max-width:640px) {
+    header.app-header { flex-wrap: nowrap; gap: 8px; padding-inline: 12px; }
+    header.app-header .brand { font-size: 17px; gap: 7px; line-height: 1.1; }
+    header.app-header .app-tools { flex-shrink: 0; gap: 4px; }
+    main .intro p { font-size: 16px; margin-block: 10px 16px; }
+    main .intro h1 { margin-bottom: 0; }
+    main #empty { grid-template-columns: minmax(0,1fr); }
+    main #empty figure { max-width: 235px; }
+    main #inspect .discovery-option { margin-block: 10px; }
+  }
+}
+
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  :root:not([data-material="solid"]) {
+    --prism: linear-gradient(102deg, #25fff6, #5a8fff 28%, #f86cff 54%, #13eac4 81%, #fff1bd);
+    --ribbon: radial-gradient(ellipse 94% 84% at 83% 110%, transparent 75%, #00c5ff24 87%, #ff9dda88 88%, transparent 88.6%),
+      radial-gradient(ellipse 79% 108% at -25% -55%, transparent 78%, #21ffe43d 92%, #adfffb88 92.6%, transparent 93%);
+  }
+  :root:not([data-material="solid"]) body {
+    background-image: var(--veil), var(--ribbon), var(--sky);
+    background-size: 100% clamp(58rem, 110vh, 100rem);
+    background-repeat: repeat-y;
+  }
+  :root:not([data-material="solid"]) :is(#inspect) {
+    isolation: isolate;
+    position: relative;
+    background-image: var(--refraction);
+    box-shadow: var(--rim), var(--float), inset 0 0 35px #00c5ff24;
+  }
+  :root:not([data-material="solid"]) :is(#inspect)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--prism) 0 0 / 190% 100%;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  :root:not([data-material="solid"]) :is(.empty img) { box-shadow: 0 0 0 2px #ffffff96, -6px 7px 0 #05eff2, 7px 10px 0 #13eac4, 0 22px 34px -8px var(--drop); }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-material="solid"]) :is(#inspect)::before { animation: spectral-edge 2.4s cubic-bezier(.16,.82,.26,1) both; }
+    :root:not([data-material="solid"]) :is(.empty img) {
+      transition: transform .5s cubic-bezier(.16,.85,.25,1.1), box-shadow .4s;
+    }
+    @media (hover:hover) {
+      :root:not([data-material="solid"]) main:has(#inspect:is(:hover,:focus-within)) .empty img {
+        transform: perspective(55rem) translateY(-5px) rotateY(-6deg) rotateZ(-1.5deg);
+        box-shadow: 0 0 0 2px #ffffffb3, -12px 12px 0 #00f5fd, 9px 15px 0 #13eac4, 0 24px 38px -6px var(--drop);
+      }
+    }
+  }
+  @keyframes spectral-edge { from { background-position: 0 0; } to { background-position: 100% 0; } }
+}
