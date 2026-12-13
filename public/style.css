@@ -763,3 +763,13 @@ footer p {
   :root:not([data-material="solid"]) main form { border-radius: 24px; padding: clamp(16px, 2.4vw, 34px); }
   :root:not([data-material="solid"]) .motion-study img { border-radius: 18px; box-shadow: 0 12px 30px -8px var(--drop); }
 }
+@media (max-width: 570px) {
+  .discovery-option {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 12px;
+  }
+  .discovery-option input { margin: 1px 0 0; }
+  .discovery-option .small { grid-column: 2; }
+}
