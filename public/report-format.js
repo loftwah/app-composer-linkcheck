@@ -4,9 +4,28 @@ const CAP = 64 * 1024;
 const clean = (value) => String(value ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "");
 const serialize = (value) => JSON.stringify(value, null, 2) + "\n";
 const fits = (value) => new Blob([value]).size <= CAP;
-export function reportJSON(report) {
+export function reportJSON(report, expectedImage = "", expectedSha256 = "") {
+    // Only export valid local comparisons. Never trust a verdict from the inspected page.
+    const url = expectedImage ? compareShareImage(report, expectedImage) : null;
+    const bytes = compareShareImageBytes(report, expectedSha256);
+    const imageComparison = url || bytes
+        ? {
+            url: url
+                ? {
+                    expected: url.expected,
+                    images: url.images.map(({ label, status, result }) => ({
+                        label,
+                        status,
+                        result,
+                    })),
+                }
+                : undefined,
+            bytes: bytes ?? undefined,
+        }
+        : undefined;
     const safe = {
         ...report,
+        imageComparison,
         title: clean(report.title),
         findings: report.findings.map((f) => ({
             ...f,
@@ -26,6 +45,7 @@ export function reportJSON(report) {
         checkedAt: safe.checkedAt,
         title: safe.title,
         images: safe.images,
+        imageComparison,
         findings: safe.findings.map(({ status, label, detail }) => ({
             status,
             label,

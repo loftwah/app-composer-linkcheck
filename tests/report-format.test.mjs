@@ -180,3 +180,28 @@ test("image bytes are checked independently of the URL and absent fingerprints s
   assert.match(reportMarkdown(report, "", actual), /Open Graph: Image bytes match/);
   assert.doesNotMatch(reportMarkdown(report, url, actual + "0"), /Expected image bytes/);
 });
+
+test("JSON carries independent local URL and byte verdicts even in the portable fallback", () => {
+  const url = "https://composer.loftwah.com/card.jpg";
+  const expected = "a".repeat(64);
+  const report = {
+    ...fixture,
+    tags: {},
+    imageComparison: { bytes: "untrusted" },
+    images: [{ ...fixture.images[0], url, sha256: "b".repeat(64) }],
+  };
+  for (const size of [0, 100000]) {
+    const text = reportJSON({ ...report, extra: "x".repeat(size) }, url + "#preview", expected.toUpperCase());
+    assert.ok(new Blob([text]).size <= 65536);
+    const { imageComparison: comparison } = JSON.parse(text);
+    assert.equal(comparison.url.expected, url);
+    assert.equal(comparison.url.images[0].status, "match");
+    assert.equal(comparison.url.images[1].status, "unobserved");
+    assert.equal(comparison.bytes.expected, expected);
+    assert.equal(comparison.bytes.images[0].result, "Image bytes differ");
+    assert.equal(comparison.bytes.images[1].result, "Image fingerprint unavailable");
+  }
+  assert.equal(JSON.parse(reportJSON(report)).imageComparison, undefined);
+  assert.equal(JSON.parse(reportJSON(report, url + "?token=secret", expected + "0")).imageComparison, undefined);
+  assert.deepEqual(JSON.parse(reportJSON(report, "", expected)).imageComparison.bytes.expected, expected);
+});

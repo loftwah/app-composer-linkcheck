@@ -380,6 +380,8 @@ $("#inspect").addEventListener("submit", async (event) => {
   controller = new AbortController();
   // Keep the last successful report so a refused replacement can hand it back.
   const previous = report;
+  const previousImage = $("#expected-image").value;
+  const previousDigest = $("#expected-image-sha256").value;
   const requested = $("#url").value.trim();
   $("#handoff-note").hidden = true;
   $("#cancel").hidden = false;
@@ -431,7 +433,10 @@ $("#inspect").addEventListener("submit", async (event) => {
       ? "Inspection cancelled. Use Inspect page to try again."
       : error.message;
     if (previous) {
+      $("#expected-image").value = previousImage;
+      $("#expected-image-sha256").value = previousDigest;
       renderReport(previous);
+      renderExpectedImageBytes();
       const previousHost = new URL(previous.url).hostname;
       $("#report-title").textContent =
         `Last completed inspection · ${previousHost}`;
@@ -450,10 +455,20 @@ $("#inspect").addEventListener("submit", async (event) => {
 });
 $("#export").addEventListener("click", () => {
   if (!report) return;
+  let json: string;
+  try {
+    json = reportJSON(
+      report,
+      $("#expected-image").value,
+      $("#expected-image-sha256").value,
+    );
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    setStatus(error.message, "failed");
+    return;
+  }
   const url = URL.createObjectURL(
-    new Blob([reportJSON(report)], {
-      type: "application/json",
-    }),
+    new Blob([json], { type: "application/json" }),
   );
   const link = document.createElement("a");
   link.href = url;
