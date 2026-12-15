@@ -6,6 +6,12 @@ Link Check helps you inspect a public page before sharing it: review its site id
 
 Open the [standalone Link Check](https://share.loftwah.com/) at the host root. The `/linkcheck` route in `/manifest.json` is the intended mount when an app host composes Link Check.
 
+## Check Link Check’s own share image
+
+[Open a comparison for Link Check](https://share.loftwah.com/#preview?page=https%3A%2F%2Fshare.loftwah.com%2F&image=https%3A%2F%2Fshare.loftwah.com%2Fbrand%2Flinkcheck-share-inspection-20261201.jpg&sha256=c2bd02772c600dfe419488c85614ae0b7224c69bb25a42edb81e19c8ebb5c62a) and choose **Inspect page**. The comparison checks the homepage against the address and fingerprint of the [cyan card](https://composer.loftwah.com/share/artwork/link-check-preview). A replacement file can have the same address and different bytes. Even when both match, a social network may still show an older copy.
+
+## Development
+
 Reviewed 13 October 2026; dependency refresh reviewed 17 November 2026. Source: https://github.com/loftwah/app-composer-linkcheck. Launch target: https://share.loftwah.com. Independent Cloudflare Worker with TypeScript 6.0.3, Effect 4.1.4 and native browser UI. App Composer's EmDash owns its catalogue, not this app's runtime. Fonts: Space Grotesk by Florian Karsten, SIL OFL; licence retained.
 
 `pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm check`, `pnpm test:metadata`, `pnpm test:fetch`, `pnpm test:effect`. Tests use fictional fixtures without network writes, including release-boundary failure injection. `pnpm build` runs cf build and verifies the prebuilt Worker and assets with a deployment dry run. `pnpm deploy` requires clean reviewed pushed main, checks/builds and verifies the exact live commit. No GitHub Actions.
