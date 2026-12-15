@@ -8,6 +8,7 @@
     "dev": "pnpm source:write && cf dev -- --port 4330",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
     "test": "node scripts/identity.mjs && node --experimental-strip-types --test tests/*.test.mjs",
+    "test:inspection": "node --experimental-strip-types --test tests/fetch.test.mjs tests/metadata.test.mjs tests/public-network.test.mjs",
     "test:metadata": "node --experimental-strip-types --test tests/metadata.test.mjs",
     "test:fetch": "node --experimental-strip-types --test tests/fetch.test.mjs",
     "test:effect": "node scripts/identity.mjs && node --experimental-strip-types --test tests/batch.test.mjs tests/effect-runtime.test.mjs tests/effect-demo.test.mjs",
