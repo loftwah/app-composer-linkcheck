@@ -860,3 +860,26 @@ footer p {
 #status[data-state="failed"]::before {
   background: linear-gradient(currentColor,currentColor) center / 60% 2px no-repeat;
 }
+
+/* Keep the example reachable without reserving space for a future result. */
+#status:empty { min-height: 0; margin: 0; }
+main #empty { padding-top: 28px; }
+main #empty .example-check { margin-top: 0; }
+main #empty .example-check h2 { margin: 0; }
+#inspect .discovery-option {
+  display: grid;
+  grid-template-columns: 20px minmax(0,1fr);
+  align-items: center;
+  gap: 0 12px;
+}
+#inspect .discovery-option input { margin: 0; grid-row: span 2; }
+#inspect .discovery-option .small { grid-column: 2; font-weight: 400; }
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) {
+  main .intro h1 span { color: var(--highlight); }
+  main #inspect { background: linear-gradient(120deg,color-mix(in srgb,var(--highlight) 7%,var(--panel)),var(--panel) 62%); }
+  #inspect #url:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
+}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) {
+  #woodhouse-example { background: var(--panel); color: var(--highlight); border-radius: 10px; text-decoration: underline; text-underline-offset: .24em; }
+  #woodhouse-example:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--highlight) 12%,var(--panel)); }
+}

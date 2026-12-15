@@ -163,10 +163,9 @@
     </dialog>
     <main id="main">
       <section class="intro">
-        <h1>Check how your site shows up.</h1>
+        <h1>Check your <span>share preview.</span></h1>
         <p>
-          Inspect its identity, search metadata and share images. Keep a dated
-          report for your agent.
+          See the title, icon and image your page provides. Check search metadata and export a dated report.
         </p>
       </section>
       <form id="inspect">
@@ -175,6 +174,7 @@
           <input
             id="url"
             type="url"
+            inputmode="url" enterkeyhint="go" spellcheck="false" autocapitalize="none"
             required
             placeholder="https://example.com/"
             aria-describedby="handoff-note supported"
@@ -182,10 +182,9 @@
         </div>
         <p id="handoff-note" class="small" hidden>Inspect this page to compare it with the image supplied by the share link.</p>
         <label class="discovery-option"
-          ><input id="discovery" type="checkbox" /> Also inspect robots.txt and
-          one sitemap
+          ><input id="discovery" type="checkbox" /> <span>Check robots.txt and one sitemap</span>
           <span class="small"
-            >Optional · two bounded document requests</span
+            >Optional · up to two extra documents</span
           ></label
         >
         <button id="cancel" type="button" class="secondary" hidden>
@@ -205,13 +204,8 @@
       <p id="status" role="status" aria-live="polite"></p>
       <section id="empty" class="empty">
         <div>
-          <h2>A link is more than its URL.</h2>
-          <p>
-            See the page title, favicon and share image together. Find missing
-            or conflicting metadata before you send the link.
-          </p>
           <div class="example-check">
-            <strong>Try a live example</strong>
+            <h2>Try a live example</h2>
             <p class="small">Which picture appears when you share the <a href="https://woodhouse.loftwah.com/share/">Woodhouse gallery</a>? Check its tags against the original card.</p>
             <a class="composer-review-link" id="woodhouse-example" target="_blank" rel="noopener noreferrer" href="/#preview?page=https%3A%2F%2Fwoodhouse.loftwah.com%2Fshare%2F&amp;image=https%3A%2F%2Fwoodhouse.loftwah.com%2Fcampaign%2F20261114-composer-studio%2Fcomposer-media-studio.png">Open example in a new tab</a>
             <p class="small">Choose Inspect page to fetch the current result.</p>

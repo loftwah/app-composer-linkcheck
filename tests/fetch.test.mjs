@@ -158,3 +158,29 @@ test("public page and CDN queries are accepted while credential queries remain d
   for(const query of ["?token=secret","?share=abcdef0123456789&token=secret","?key=secret"])assert.throws(()=>target("https://composer.loftwah.com/"+query));
   assert.throws(()=>target("https://composer.loftwah.com/api/private?share=abcdef0123456789"));
 });
+
+test("share images, site identity and optional discovery overlap without repeating verified images", async () => {
+  const calls = [];
+  let active = 0, peak = 0;
+  const fetcher = async (url) => {
+    calls.push(new URL(url).pathname);
+    peak = Math.max(peak, ++active);
+    await new Promise((resolve) => setImmediate(resolve));
+    active--;
+    if (url.endsWith("/")) return new Response(
+      '<html><head><link rel="icon" href="/icon.png"><meta property="og:image" content="https://composer.loftwah.com/share.png"></head></html>',
+      { headers: { "content-type": "text/html" } },
+    );
+    if (url.endsWith(".png")) return new Response(
+      Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9f8AAAAASUVORK5CYII=", "base64"),
+      { headers: { "content-type": "image/png" } },
+    );
+    return new Response("", { headers: { "content-type": "text/plain" } });
+  };
+  const report = await Effect.runPromise(
+    inspect("https://composer.loftwah.com/", fetcher, { discovery: true }),
+  );
+  assert.equal(peak, 3);
+  assert.deepEqual(calls.sort(), ["/", "/icon.png", "/robots.txt", "/share.png", "/sitemap.xml"]);
+  assert.deepEqual(report.images.map(i => i.status), ["verified", "verified"]);
+});
