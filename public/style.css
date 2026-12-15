@@ -963,3 +963,9 @@ main #empty .example-check h2 { margin: 0; }
   #address-trail code { grid-column: 1/-1; }
   #address-trail button { grid-row: 1; padding-inline: 12px; }
 }
+
+main .intro #device-note {
+  font-size: 14px;
+  margin-block-start: 10px;
+  line-height: 1.45;
+}

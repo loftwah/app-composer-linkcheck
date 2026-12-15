@@ -165,7 +165,10 @@
       <section class="intro">
         <h1>Check your <span>share preview.</span></h1>
         <p>
-          See the title, icon and image your page provides. Check search metadata and export a dated report.
+          Inspect a public HTTPS page and compare its share image with your original.
+        </p>
+        <p id="device-note">
+          Phone and desktop browsers can export the report. Phone checks used an emulator.
         </p>
       </section>
       <form id="inspect">
@@ -177,7 +180,7 @@
             inputmode="url" enterkeyhint="go" spellcheck="false" autocapitalize="none"
             required
             placeholder="https://example.com/"
-            aria-describedby="handoff-note supported"
+            aria-describedby="device-note handoff-note supported"
           /><button id="submit">Inspect page</button>
         </div>
         <p id="handoff-note" class="small" hidden>Inspect this page to compare it with the image supplied by the share link.</p>
