@@ -639,6 +639,13 @@ footer p {
   text-underline-offset: 0.15em;
 }
 
+#image-changes {
+  margin-block: 1rem;
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: .9rem;
+  overflow-wrap: anywhere;
+}
+#image-changes p { margin: .55rem 0 0; }
 .expected-preview {
   margin-top: 1rem;
 }

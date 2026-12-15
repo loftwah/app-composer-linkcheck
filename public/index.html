@@ -342,6 +342,9 @@
               Approximate layout. Platform caching and actual unfurls are not
               verified here.
             </p>
+            <button type="submit" form="inspect" id="recheck" class="secondary" aria-describedby="recheck-help image-changes">Recheck this page</button>
+            <p id="recheck-help" class="small">Compare the image URLs and bytes with the last check in this tab.</p>
+            <div id="image-changes" role="status" hidden></div>
             <details id="expected-image-details" class="expected-preview">
               <summary>Compare with an expected image</summary>
               <label for="expected-image">Expected image URL</label>
@@ -359,10 +362,8 @@
               <input id="expected-image-sha256" type="text" maxlength="128" autocomplete="off"
                 autocapitalize="none" spellcheck="false" aria-describedby="expected-image-sha256-help expected-image-sha256-status" />
               <p id="expected-image-sha256-help" class="small">You can also paste a fingerprint here. Recompressing an image changes its bytes. Social networks may still show a cached copy.</p>
-              <button type="button" id="recheck" class="secondary">Recheck this page</button>
-              <p class="small">Check the live page again against the same image URL and fingerprint.</p>
               <label class="review-option"><input type="checkbox" id="include-comparison" autocomplete="off" />
-                Include the expected URL, fingerprint and results in the agent review
+                Include the expected URL, fingerprints and recheck results in the agent review
               </label>
             </details>
           </section>

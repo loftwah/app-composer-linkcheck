@@ -3,8 +3,9 @@ import { publicUrl, originalFingerprint, previewHandoff, } from "./public-url.js
 import { PreviewImages } from "./preview-images.js";
 import { rememberReport, rememberPending, restoredInspection, } from "./navigation-draft.js";
 import { agentReview, reportJSON, reportMarkdown } from "./report-format.js";
-import { compareShareImage, compareShareImageBytes, inspectionReport, } from "./inspection-report.js";
+import { compareShareImage, compareShareImageBytes, inspectionReport, imageRecheck, } from "./inspection-report.js";
 const elements = {
+    "#image-changes": document.querySelector("#image-changes"),
     "#recheck": document.querySelector("#recheck"),
     "#include-comparison": document.querySelector("#include-comparison"),
     "#original-image": document.querySelector("#original-image"),
@@ -67,6 +68,7 @@ function $(selector) {
 const previewImages = new PreviewImages();
 const handoff = previewHandoff(location.hash);
 let report;
+let changes;
 let controller;
 let generation = 0;
 let copyAttempt = 0;
@@ -317,6 +319,8 @@ function clearReport() {
     previewImages.clear();
     $("#site-icon").removeAttribute("src");
     report = undefined;
+    changes = undefined;
+    renderChanges();
     $("#include-comparison").checked = false;
     resetOriginal();
     $("#expected-image").value = "";
@@ -351,8 +355,38 @@ function clearReport() {
     $("#passed-label").textContent = "Checks passed";
     $("#report-title").textContent = "Inspection";
 }
-function renderReport(data) {
+function renderChanges() {
+    const panel = $("#image-changes");
+    panel.replaceChildren();
+    panel.hidden = !changes;
+    if (!changes)
+        return;
+    const title = document.createElement("strong");
+    title.textContent =
+        "Since " + new Date(changes.previousCheck).toLocaleString();
+    panel.append(title);
+    if (changes.finalPageChanged) {
+        const warning = document.createElement("p");
+        warning.textContent = "The request now ends on a different page.";
+        panel.append(warning);
+    }
+    for (const item of changes.images) {
+        const row = document.createElement("p");
+        const name = document.createElement("strong");
+        name.textContent = item.kind;
+        row.append(name, " · " + item.result);
+        panel.append(row);
+    }
+    const note = document.createElement("p");
+    note.className = "small";
+    note.textContent =
+        "JSON and Markdown include the available fingerprints from both checks.";
+    panel.append(note);
+}
+function renderReport(data, prior, restored) {
     report = inspectionReport(data);
+    changes = prior ? imageRecheck(prior, report) : restored;
+    renderChanges();
     $("#report-title").textContent = new URL(report.url).hostname;
     $("#checked").textContent =
         "Fetched " +
@@ -394,22 +428,24 @@ $("#recheck").addEventListener("click", () => {
     if (!report || $("#submit").disabled)
         return;
     $("#url").value = inspectedPage(report);
-    $("#inspect").requestSubmit();
-    $("#cancel").focus();
 });
 $("#inspect").addEventListener("submit", async (event) => {
     event.preventDefault();
+    const rechecking = event.submitter === $("#recheck");
     const current = ++generation;
     controller?.abort();
     controller = new AbortController();
     // Keep the last successful report so a refused replacement can hand it back.
     const previous = report;
+    const previousChanges = changes;
     const includeComparison = $("#include-comparison").checked;
     const previousImage = $("#expected-image").value;
     const previousDigest = $("#expected-image-sha256").value;
     const requested = $("#url").value.trim();
     $("#handoff-note").hidden = true;
     $("#cancel").hidden = false;
+    if (rechecking)
+        $("#cancel").focus();
     $("#submit").disabled = true;
     $("#submit").textContent = "Inspecting…";
     setStatus("Reading the public page, site icons and share images…", "reading");
@@ -444,7 +480,7 @@ $("#inspect").addEventListener("submit", async (event) => {
             $("#expected-image").value = handoff.image;
             $("#expected-image-details").open = true;
         }
-        renderReport(data);
+        renderReport(data, previous);
         renderExpectedImageBytes();
         if (!rememberReport(data))
             setStatus("Inspection complete. This report could not be kept for Back navigation. Export it before leaving.");
@@ -464,7 +500,7 @@ $("#inspect").addEventListener("submit", async (event) => {
             $("#expected-image").value = previousImage;
             $("#expected-image-sha256").value = previousDigest;
             $("#include-comparison").checked = includeComparison;
-            renderReport(previous);
+            renderReport(previous, undefined, previousChanges);
             renderExpectedImageBytes();
             const previousHost = new URL(previous.url).hostname;
             $("#report-title").textContent =
@@ -485,9 +521,7 @@ $("#inspect").addEventListener("submit", async (event) => {
         $("#submit").disabled = false;
         $("#submit").textContent = "Inspect page";
         if (returnFocus)
-            (report && $("#expected-image-details").open
-                ? $("#recheck")
-                : $("#submit")).focus();
+            (report && rechecking ? $("#recheck") : $("#submit")).focus();
     }
 });
 $("#export").addEventListener("click", () => {
@@ -495,7 +529,7 @@ $("#export").addEventListener("click", () => {
         return;
     let json;
     try {
-        json = reportJSON(report, $("#expected-image").value, $("#expected-image-sha256").value);
+        json = reportJSON(report, $("#expected-image").value, $("#expected-image-sha256").value, changes);
     }
     catch (error) {
         if (!(error instanceof Error))
@@ -609,7 +643,7 @@ function renderReview() {
         return;
     }
     try {
-        preview.textContent = agentReview(report, include, $("#expected-image").value, $("#expected-image-sha256").value);
+        preview.textContent = agentReview(report, include, $("#expected-image").value, $("#expected-image-sha256").value, changes);
         $("#copy").disabled = false;
     }
     catch {
@@ -645,7 +679,7 @@ $("#markdown").addEventListener("click", () => {
     if (!report)
         return;
     const url = URL.createObjectURL(new Blob([
-        reportMarkdown(report, $("#expected-image").value, $("#expected-image-sha256").value),
+        reportMarkdown(report, $("#expected-image").value, $("#expected-image-sha256").value, changes),
     ], {
         type: "text/markdown",
     }));

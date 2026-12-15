@@ -1,6 +1,6 @@
 // Generated from checked TypeScript; edit src/browser or src/publisher.mts. MIT.
 // MIT. UI data contracts shared by rendering, export and tab-history recovery.
-import { imageSha256 } from "./public-url.js";
+import { imageSha256, publicUrl } from "./public-url.js";
 export { compareShareImage, compareShareImageBytes } from "./public-url.js";
 const object = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 const https = (value) => {
@@ -87,4 +87,80 @@ export function inspectionReport(value) {
             (!object(value.discovery) || !optionalText(value.discovery, ["status"]))))
         throw Error("The inspection evidence could not be read.");
     return value;
+}
+// Compare only successful inspections of the same original request. Keep the
+// prior report, including its metadata and addresses, out of the new export.
+export function imageRecheck(before, after) {
+    const request = (r) => r.requestedUrl ?? r.url;
+    const address = (value) => {
+        if (typeof value !== "string")
+            return;
+        try {
+            return publicUrl(value).href;
+        }
+        catch {
+            return;
+        }
+    };
+    const original = address(request(before));
+    if (!original ||
+        original !== address(request(after)) ||
+        !Number.isFinite(Date.parse(before.checkedAt)))
+        return;
+    const images = ["Open Graph", "X / Twitter"].map((kind) => {
+        const observation = (r) => {
+            const img = r.images.find((i) => i.kind === kind);
+            if (img?.status !== "verified")
+                return {};
+            return {
+                url: address(img.url),
+                declared: address(img.declared),
+                sha256: imageSha256(img.sha256),
+            };
+        };
+        const prior = observation(before);
+        const current = observation(after);
+        const sameUrl = prior.url && current.url ? prior.url === current.url : null;
+        const sameBytes = prior.sha256 && current.sha256 ? prior.sha256 === current.sha256 : null;
+        const content = sameUrl === null || sameBytes === null
+            ? "Both checks need a verified image URL and fingerprint to compare."
+            : sameUrl
+                ? sameBytes
+                    ? "Same image URL and bytes."
+                    : "New bytes at the same URL. A versioned image URL can help distinguish the replacement."
+                : sameBytes
+                    ? "New image URL, identical bytes."
+                    : "Both the image URL and bytes changed.";
+        const declaredChanged = prior.declared && current.declared
+            ? prior.declared !== current.declared
+            : null;
+        const fallback = (r) => kind === "X / Twitter" && !r.tags["twitter:image"]?.[0];
+        const result = [
+            content,
+            declaredChanged && sameUrl
+                ? "The declared URL changed but resolves to the same address."
+                : "",
+            fallback(after) && current.url
+                ? "Using the Open Graph fallback."
+                : fallback(before) && prior.url && !fallback(after) && current.url
+                    ? "An explicit X image replaced the Open Graph fallback."
+                    : "",
+        ]
+            .filter(Boolean)
+            .join(" ");
+        return {
+            kind,
+            declaredChanged,
+            sameUrl,
+            sameBytes,
+            result,
+            previousSha256: prior.sha256,
+            currentSha256: current.sha256,
+        };
+    });
+    return {
+        previousCheck: new Date(before.checkedAt).toISOString(),
+        finalPageChanged: before.url !== after.url,
+        images,
+    };
 }
