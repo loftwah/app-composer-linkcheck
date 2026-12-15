@@ -904,3 +904,19 @@ main #empty .example-check h2 { margin: 0; }
   #woodhouse-example { background: var(--panel); color: var(--highlight); border-radius: 10px; text-decoration: underline; text-underline-offset: .24em; }
   #woodhouse-example:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--highlight) 12%,var(--panel)); }
 }
+
+#card-verdict:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-inline-start: 4px solid var(--accent);
+  padding: 1rem;
+  background: var(--surface);
+  margin-block-end: 1.25rem;
+}
+#card-verdict h2 { margin: 0; font-size: 1.18rem; }
+#card-verdict p { margin: .4rem 0 0; line-height: 1.45; }
+#card-verdict p:empty { display: none; }
+#expected-image-details { scroll-margin-top: 1rem; }

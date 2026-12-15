@@ -19,6 +19,11 @@ import {
   type InspectionReport,
 } from "./inspection-report.js";
 const elements = {
+  "#card-verdict": document.querySelector<HTMLElement>("#card-verdict")!,
+  "#verdict-url": document.querySelector<HTMLElement>("#verdict-url")!,
+  "#verdict-bytes": document.querySelector<HTMLElement>("#verdict-bytes")!,
+  "#jump-comparison":
+    document.querySelector<HTMLButtonElement>("#jump-comparison")!,
   "#image-changes": document.querySelector<HTMLElement>("#image-changes")!,
   "#recheck": document.querySelector<HTMLButtonElement>("#recheck")!,
   "#include-comparison": document.querySelector<HTMLInputElement>(
@@ -199,6 +204,19 @@ function preview() {
       : "";
 }
 $("#platform").addEventListener("change", preview);
+function updateVerdict() {
+  const url = $("#expected-image-status").textContent;
+  const bytes = $("#expected-image-sha256-status").textContent;
+  $("#card-verdict").hidden = !report || (!url && !bytes);
+  $("#verdict-url").textContent = url;
+  $("#verdict-bytes").textContent = bytes;
+}
+$("#jump-comparison").addEventListener("click", () => {
+  const details = $("#expected-image-details");
+  details.open = true;
+  details.scrollIntoView({ block: "start" });
+  $("#expected-image").focus({ preventScroll: true });
+});
 function renderExpectedImage() {
   const field = $("#expected-image");
   const value = field.value.trim();
@@ -216,6 +234,7 @@ function renderExpectedImage() {
     : report && value
       ? "Enter a public HTTPS image URL without credentials."
       : "";
+  updateVerdict();
   results.replaceChildren();
   results.hidden = !comparison;
   if (!comparison) return;
@@ -267,6 +286,7 @@ function renderExpectedImageBytes() {
     : report && value
       ? "Enter a 64-character SHA-256 fingerprint."
       : "";
+  updateVerdict();
 }
 let fileAttempt = 0;
 function resetOriginal() {

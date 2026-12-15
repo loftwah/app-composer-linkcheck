@@ -11,3 +11,5 @@ Reviewed 13 October 2026. App Composer #50 owns Link Check, #11 records release 
 Run `pnpm test:inspection` for redirect, metadata and public network fixtures together. The full release checks still apply.
 
 Use the pinned cf CLI through `pnpm dev`, `pnpm build` and the guarded `pnpm run deploy`. Worker settings live in `cloudflare.config.ts`. The Wrangler bundler reads the public asset directory from `wrangler.config.ts`. See [release and recovery](ENGINEERING.md#release-and-recovery).
+
+For comparison changes, edit `src/browser` and run `pnpm source:write`. Check the generated files with `pnpm check`. Open a public example from [Launch Kit](https://composer.loftwah.com/launch-kit), inspect explicitly, then compare the URL and fingerprint separately. Keep selected files on the device. The hosted inspector and its public fetch rules remain the authority on served images.
