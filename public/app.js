@@ -478,6 +478,7 @@ $("#inspect").addEventListener("submit", async (event) => {
         }
         else if (handoff && requested === handoff.page) {
             $("#expected-image").value = handoff.image;
+            $("#expected-image-sha256").value = handoff.sha256 ?? "";
             $("#expected-image-details").open = true;
         }
         renderReport(data, previous);
@@ -710,6 +711,9 @@ if (priorInspection.pending)
     rememberPending(false);
 if (handoff && !priorInspection.report && !priorInspection.pending) {
     $("#url").value = handoff.page;
+    if (handoff.sha256)
+        $("#handoff-note").textContent =
+            "Inspect this page to compare the image address and SHA-256 fingerprint with the supplied artwork.";
     $("#handoff-note").hidden = false;
 }
 // Mark a same-tab departure before the browser aborts the pending request.

@@ -230,3 +230,14 @@ test("agent review only carries opted-in local evidence, never a supplied verdic
   assert.equal(review(true, url + "?token=secret", "invalid"), undefined);
   assert.equal(review(false), undefined);
 });
+
+test("preview links accept one optional PNG fingerprint", () => {
+  const link = "#preview?" + new URLSearchParams({
+    page: "https://composer.loftwah.com/",
+    image: "https://composer.loftwah.com/share.png",
+  });
+  const sha = "AB".repeat(32);
+  assert.equal(previewHandoff(link + "&sha256=" + sha)?.sha256, sha.toLowerCase());
+  assert.equal(previewHandoff(link + "&sha256=bad"), null);
+  assert.equal(previewHandoff(link + "&sha256=" + sha + "&sha256=" + sha), null);
+});

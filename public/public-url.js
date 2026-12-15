@@ -61,7 +61,15 @@ export function previewHandoff(fragment) {
     if (pages.length !== 1 || images.length !== 1)
         return null;
     try {
-        return { page: publicUrl(pages[0]).href, image: publicUrl(images[0]).href };
+        const fingerprints = params.getAll("sha256");
+        const sha256 = imageSha256(fingerprints[0]);
+        if (fingerprints.length > 1 || (fingerprints.length && !sha256))
+            return null;
+        return {
+            page: publicUrl(pages[0]).href,
+            image: publicUrl(images[0]).href,
+            ...(sha256 ? { sha256 } : {}),
+        };
     }
     catch {
         return null;
