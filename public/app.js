@@ -3,8 +3,9 @@ import { publicUrl, originalFingerprint, previewHandoff, } from "./public-url.js
 import { PreviewImages } from "./preview-images.js";
 import { rememberReport, rememberPending, restoredInspection, } from "./navigation-draft.js";
 import { agentReview, reportJSON, reportMarkdown } from "./report-format.js";
-import { compareShareImage, compareShareImageBytes, inspectionReport, imageRecheck, } from "./inspection-report.js";
+import { compareShareImage, compareShareImageBytes, inspectionReport, imageRecheck, reportRoute, } from "./inspection-report.js";
 const elements = {
+    "#address-trail": document.querySelector("#address-trail"),
     "#card-verdict": document.querySelector("#card-verdict"),
     "#verdict-url": document.querySelector("#verdict-url"),
     "#verdict-bytes": document.querySelector("#verdict-bytes"),
@@ -336,6 +337,7 @@ function setStatus(text, state) {
 // screen reader or a later render could still read them as current.
 function clearReport() {
     previewImages.clear();
+    $("#address-trail").querySelector("ol").replaceChildren();
     $("#site-icon").removeAttribute("src");
     report = undefined;
     changes = undefined;
@@ -404,6 +406,7 @@ function renderChanges() {
 }
 function renderReport(data, prior, restored) {
     report = inspectionReport(data);
+    renderRoute(report);
     changes = prior ? imageRecheck(prior, report) : restored;
     renderChanges();
     $("#report-title").textContent = new URL(report.url).hostname;
@@ -441,8 +444,66 @@ function renderReport(data, prior, restored) {
     renderExpectedImage();
 }
 function inspectedPage(data) {
-    return typeof data.requestedUrl === "string" ? data.requestedUrl : data.url;
+    return reportRoute(data)[0] ?? "";
 }
+function routeChanged() {
+    if (!report)
+        return;
+    const trail = $("#address-trail");
+    const hops = trail.querySelectorAll("li").length - 1;
+    const summary = trail.querySelector("summary");
+    let edited = true;
+    try {
+        edited = publicUrl($("#url").value).href !== inspectedPage(report);
+    }
+    catch {
+        /* A partial draft also differs. */
+    }
+    summary.textContent =
+        (edited ? "Report for a different URL" : "Checked address") +
+            (hops > 0 ? ` · ${hops} redirect${hops === 1 ? "" : "s"}` : "");
+    trail.classList.toggle("different", edited);
+}
+function renderRoute(data) {
+    const trail = $("#address-trail"), list = trail.querySelector("ol");
+    list.replaceChildren();
+    const addresses = reportRoute(data);
+    trail.hidden = !addresses.length;
+    $("#recheck").disabled = !addresses.length;
+    trail.querySelector("p").textContent = addresses.some((url) => url.includes("?"))
+        ? "Query values are hidden here. Use URL puts the full address in the form without sending it."
+        : "Use URL puts the address in the form without sending it.";
+    addresses.forEach((url, index) => {
+        const row = document.createElement("li"), label = document.createElement("strong"), address = document.createElement("code"), use = document.createElement("button");
+        label.textContent =
+            addresses.length === 1
+                ? "Inspected page"
+                : index === 0
+                    ? "Requested page"
+                    : index === addresses.length - 1
+                        ? "Final page"
+                        : "Redirect " + index;
+        // A query can contain private values. Keep it out of rendered rows and
+        // restore it only into the local input on an explicit click.
+        address.textContent = url.includes("?") ? url.split("?")[0] + "?…" : url;
+        use.type = "button";
+        use.className = "secondary";
+        use.textContent = "Use URL";
+        use.setAttribute("aria-label", "Use URL for " + label.textContent.toLowerCase());
+        use.onclick = () => {
+            const input = $("#url");
+            input.value = url;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.focus();
+            input.select();
+        };
+        row.append(label, address, use);
+        list.append(row);
+    });
+    routeChanged();
+    trail.open = trail.classList.contains("different");
+}
+$("#url").addEventListener("input", routeChanged);
 $("#recheck").addEventListener("click", () => {
     if (!report || $("#submit").disabled)
         return;
@@ -536,7 +597,8 @@ $("#inspect").addEventListener("submit", async (event) => {
     finally {
         if (current !== generation || leaving)
             return;
-        const returnFocus = document.activeElement === $("#cancel");
+        const returnFocus = document.activeElement === $("#cancel") ||
+            (controller.signal.aborted && document.activeElement === document.body);
         $("#cancel").hidden = true;
         $("#submit").disabled = false;
         $("#submit").textContent = "Inspect page";
@@ -564,7 +626,10 @@ $("#export").addEventListener("click", () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-$("#cancel").addEventListener("click", () => controller?.abort());
+$("#cancel").addEventListener("click", () => {
+    $("#cancel").focus({ preventScroll: true });
+    controller?.abort();
+});
 function renderFindings() {
     if (!report)
         return;

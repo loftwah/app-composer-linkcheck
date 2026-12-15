@@ -920,3 +920,46 @@ main #empty .example-check h2 { margin: 0; }
 #card-verdict p { margin: .4rem 0 0; line-height: 1.45; }
 #card-verdict p:empty { display: none; }
 #expected-image-details { scroll-margin-top: 1rem; }
+
+#address-trail {
+  background: var(--surface);
+  border-radius: 12px;
+  margin-block: 12px;
+  padding: 0 16px;
+}
+#address-trail.different { border-inline-start: 4px solid var(--accent); }
+#address-trail summary { padding-block: 14px; font-weight: 600; }
+#address-trail ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#address-trail li {
+  display: grid;
+  grid-template-columns: 12px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 12px;
+  border-top: 1px solid var(--border);
+}
+#address-trail li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  color: var(--muted);
+}
+#address-trail li:last-child::before { background: currentColor; color: var(--good); }
+#address-trail code {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+  font: 14px/1.5 ui-monospace,monospace;
+  user-select: all;
+}
+#address-trail button { grid-area: 1/3/3/4; min-height: 44px; border-color: var(--control); }
+#address-trail p { margin: 0; padding-bottom: 16px; }
+@media (max-width: 550px) {
+  #address-trail code { grid-column: 1/-1; }
+  #address-trail button { grid-row: 1; padding-inline: 12px; }
+}

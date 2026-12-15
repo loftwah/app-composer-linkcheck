@@ -251,3 +251,25 @@ export function imageRecheck(
   };
 }
 export type ImageRecheck = ReturnType<typeof imageRecheck>;
+
+// Only offer addresses the URL form can use. A partial report can still show
+// its final page, but never treat an unverified intermediate hop as a target.
+export function reportRoute(report: InspectionReport): string[] {
+  let final: string;
+  try {
+    final = publicUrl(report.url).href;
+  } catch {
+    return [];
+  }
+  if (typeof report.requestedUrl !== "string") return [final];
+  try {
+    const first = publicUrl(report.requestedUrl).href;
+    const redirects = report.redirects;
+    if (!Array.isArray(redirects) || !redirects.length || redirects.length > 3)
+      return [final];
+    const hops = redirects.map((hop) => publicUrl(hop).href);
+    return hops.at(-1) === final ? [first, ...hops] : [final];
+  } catch {
+    return [final];
+  }
+}
