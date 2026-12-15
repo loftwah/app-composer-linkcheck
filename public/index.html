@@ -289,8 +289,14 @@
         </section>
         <div class="report-heading">
           <div>
-            <h2 id="report-title">Inspection</h2>
+            <h2 id="report-title" tabindex="-1" aria-describedby="summary-count">Inspection</h2>
             <p id="checked" class="small"></p>
+            <p id="summary-count" class="summary-count"></p>
+            <nav class="report-links" aria-label="Inspection shortcuts">
+              <a href="#preview-heading">Share preview</a>
+              <a href="#checks-title">Page checks</a>
+              <a href="#url">Edit URL</a>
+            </nav>
           </div>
           <div class="report-actions" role="group" aria-label="Report actions">
             <button id="copy" class="secondary">Copy agent review</button
@@ -322,12 +328,11 @@
             <p id="site-description"></p>
             <dl id="site-details"></dl>
             <div id="icon-evidence" class="icon-evidence"></div>
-            <p id="summary-count" class="summary-count"></p>
             <a href="#page-checks">Review page checks</a>
           </section>
           <section class="preview-workspace">
             <div class="preview-heading">
-              <h2>Share preview</h2>
+              <h2 id="preview-heading" tabindex="-1">Share preview</h2>
               <label for="platform"
                 >Preview shape<select id="platform">
                   <option value="og">Open Graph / LinkedIn</option>
@@ -382,7 +387,7 @@
           </section>
         </div>
         <section id="page-checks" class="page-checks">
-          <h2>Page checks</h2>
+          <h2 id="checks-title" tabindex="-1">Page checks</h2>
           <p>
             Fixes come first. Open an explanation when you want the reason, a
             next step or the official reference. Optional metadata is a review,

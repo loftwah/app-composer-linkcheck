@@ -590,7 +590,8 @@ $("#inspect").addEventListener("submit", async (event) => {
   const requested = $("#url").value.trim();
   $("#handoff-note").hidden = true;
   $("#cancel").hidden = false;
-  if (rechecking) $("#cancel").focus();
+  // Leave the on-screen keyboard and make cancellation the next action.
+  $("#cancel").focus();
   $("#submit").disabled = true;
   $("#submit").textContent = "Inspecting…";
   setStatus("Reading the public page, site icons and share images…", "reading");
@@ -628,6 +629,14 @@ $("#inspect").addEventListener("submit", async (event) => {
     }
     renderReport(data, previous);
     renderExpectedImageBytes();
+    // An address edit, dialog or deliberate focus change takes precedence.
+    if (
+      document.activeElement === $("#cancel") &&
+      $("#url").value.trim() === requested
+    ) {
+      $("#report-title").focus({ preventScroll: true });
+      $("#report-title").scrollIntoView({ block: "start" });
+    }
     if (!rememberReport(data))
       setStatus(
         "Inspection complete. This report could not be kept for Back navigation. Export it before leaving.",
@@ -695,6 +704,12 @@ $("#export").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+$("#cancel").addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    controller?.abort();
+  }
+});
 $("#cancel").addEventListener("click", () => {
   $("#cancel").focus({ preventScroll: true });
   controller?.abort();

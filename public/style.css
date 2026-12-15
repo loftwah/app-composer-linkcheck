@@ -36,7 +36,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font:
-    16px/1.55 system-ui,
+    1rem/1.55 system-ui,
     sans-serif;
 }
 a {
@@ -55,7 +55,7 @@ header {
 }
 .brand {
   font:
-    500 23px/1.2 Space,
+    500 1.4375rem/1.2 Space,
     sans-serif;
   text-decoration: none;
   display: flex;
@@ -64,7 +64,7 @@ header {
 }
 .brand small {
   display: block;
-  font: 12px/1.4 system-ui;
+  font: 0.75rem/1.4 system-ui;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -82,7 +82,7 @@ nav a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 main {
   max-width: 1248px;
@@ -98,13 +98,13 @@ h1 {
 }
 h2 {
   font:
-    500 23px/1.3 Space,
+    500 1.4375rem/1.3 Space,
     sans-serif;
   margin: 0 0 18px;
 }
 h3 {
   font:
-    500 20px/1.3 Space,
+    500 1.25rem/1.3 Space,
     sans-serif;
 }
 p {
@@ -112,17 +112,17 @@ p {
 }
 .intro p {
   color: var(--muted);
-  font-size: 18px;
+  font-size: 1.125rem;
   max-width: 65ch;
 }
 .small {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 label {
   display: block;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 form {
   margin: 28px 0 0;
@@ -156,7 +156,7 @@ input::placeholder {
 select {
   width: 100%;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 button,
 .composer-review-link {
@@ -167,7 +167,7 @@ button,
   border-radius: 6px;
   background: var(--composer-action);
   color: var(--composer-on-action);
-  font: 600 15px system-ui;
+  font: 600 0.9375rem system-ui;
 }
 button:not(.secondary):hover {
   background: var(--composer-action-hover);
@@ -195,7 +195,7 @@ button:disabled {
   color: var(--composer-on-action);
 }
 #supported {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 #supported summary {
@@ -213,7 +213,7 @@ button:disabled {
   padding: 24px 0;
 }
 .empty h2 {
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 .empty p,
 .empty li {
@@ -243,7 +243,7 @@ button:disabled {
   border-radius: 6px;
 }
 .empty figcaption {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   margin-top: 10px;
 }
@@ -290,17 +290,17 @@ dl {
   margin: 24px 0;
 }
 dt {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   margin-top: 16px;
 }
 dd {
   margin: 4px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .icon-evidence p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   padding: 12px 0;
   margin: 0;
   overflow-wrap: anywhere;
@@ -321,7 +321,7 @@ dd {
 }
 .preview-heading label {
   max-width: 240px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .preview {
@@ -364,7 +364,7 @@ dd {
   color: var(--accent);
 }
 .image-dimensions {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 .page-checks {
@@ -382,12 +382,12 @@ dd {
   padding: 16px 0;
 }
 .findings strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .findings p {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .findings [data-status="pass"] strong {
@@ -401,7 +401,7 @@ dd {
 }
 pre {
   font:
-    13px/1.6 ui-monospace,
+    0.8125rem/1.6 ui-monospace,
     monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -414,7 +414,7 @@ summary {
   padding: 16px 0;
   cursor: pointer;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .guidance {
@@ -423,7 +423,7 @@ summary {
 }
 .guidance > summary {
   font:
-    500 20px Space,
+    500 1.25rem Space,
     sans-serif;
 }
 .guidance > div {
@@ -435,12 +435,12 @@ summary {
 }
 .guidance p {
   break-inside: avoid;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 footer {
   margin: 36px 0 0;
   padding: 24px 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 footer p {
@@ -466,7 +466,7 @@ footer p {
 }
 #status {
   min-height: 24px;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin: 12px 0;
   color: var(--muted);
 }
@@ -509,7 +509,7 @@ footer p {
     padding-top: 8px;
   }
   .empty h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .empty figure {
     order: 2;
@@ -522,7 +522,7 @@ footer p {
     gap: 16px;
   }
   .report-heading h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .preview-heading {
     align-items: start;
@@ -558,7 +558,7 @@ footer p {
   gap: 10px;
   flex-wrap: wrap;
   margin: 20px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   min-height: 44px;
   cursor: pointer;
 }
@@ -751,7 +751,7 @@ footer p {
 @media screen {
   main#main { padding-top: 20px; }
   main .intro h1 { margin-top: 0; font-size: clamp(2.1rem,4.1vw,4.25rem); line-height: 1.02; }
-  main .intro p { font-size: 17px; line-height: 1.45; }
+  main .intro p { font-size: 1.0625rem; line-height: 1.45; }
   main #inspect { margin: 0; min-width: 0; }
   main #inspect .discovery-option { margin-block: 14px; }
   main #empty { margin-top: 0; gap: 28px; padding-top: 16px; }
@@ -766,10 +766,10 @@ footer p {
     main #empty h2 { font-size: clamp(28px,3vw,42px); }
   }
   @media (max-width:640px) {
-    header.app-header { flex-wrap: nowrap; gap: 8px; padding-inline: 12px; }
-    header.app-header .brand { font-size: 17px; gap: 7px; line-height: 1.1; }
+    header.app-header { flex-wrap: wrap; gap: 8px; padding-inline: 12px; }
+    header.app-header .brand { font-size: 1.0625rem; overflow-wrap: anywhere; gap: 7px; line-height: 1.1; }
     header.app-header .app-tools { flex-shrink: 0; gap: 4px; }
-    main .intro p { font-size: 16px; margin-block: 10px 16px; }
+    main .intro p { font-size: 1rem; margin-block: 10px 16px; }
     main .intro h1 { margin-bottom: 0; }
     main #empty { grid-template-columns: minmax(0,1fr); }
     main #empty figure { max-width: 235px; }
@@ -778,7 +778,7 @@ footer p {
 }
 
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root:not([data-material="solid"]) {
+  :root {
     --sky-base: #10171d;
     --wash: #143543;
     --highlight: #92e9ff;
@@ -791,7 +791,7 @@ footer p {
       --panel: white;
       --float: 0 16px 38px -18px #19274238;
     }
-    body {
+    &:not([data-material="solid"]) body {
       background-color: var(--sky-base);
       background-image:
         linear-gradient(transparent 40%, var(--sky-base) 99%),
@@ -821,7 +821,7 @@ footer p {
     main #empty { max-width: 54rem; margin: 0 auto; gap: 36px; align-items: center; }
     main #empty h2 { font-size: clamp(1.5rem,2.5vw,2rem); }
     main #empty img { border-radius: 14px; }
-    .report-actions, .check-filters { background: var(--panel); padding: 16px; border-radius: 12px; }
+    .check-filters { background: var(--panel); padding: 16px; border-radius: 12px; }
     @media (max-width:640px) {
       main .intro { text-align: start; }
       #inspect .input-row { display: grid; grid-template-columns: minmax(0,1fr); }
@@ -954,7 +954,7 @@ main #empty .example-check h2 { margin: 0; }
 #address-trail code {
   grid-column: 2;
   overflow-wrap: anywhere;
-  font: 14px/1.5 ui-monospace,monospace;
+  font: 0.875rem/1.5 ui-monospace,monospace;
   user-select: all;
 }
 #address-trail button { grid-area: 1/3/3/4; min-height: 44px; border-color: var(--control); }
@@ -965,7 +965,45 @@ main #empty .example-check h2 { margin: 0; }
 }
 
 main .intro #device-note {
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-block-start: 10px;
   line-height: 1.45;
+}
+
+
+.report-heading > div { min-width: 0; }
+.report-heading h2 { overflow-wrap: anywhere; }
+.report-heading .summary-count { margin-top: 12px; }
+.report-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+.report-links a {
+  font-size: .9375rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--highlight, var(--fg));
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.report-links a:hover { color: var(--fg); }
+#report-title, #preview-heading, #checks-title, #url { scroll-margin-block-start: 18px; }
+#report-title { scroll-margin-block-start: 6rem; }
+@media (max-width: 800px) {
+  #inspect #url, .workbench input:not([type=checkbox]), main select { font-size: max(1rem, 16px); }
+  .preview-heading, .workbench { grid-template-columns: minmax(0, 1fr); }
+  .preview-heading label, .check-filters label { min-width: 0; max-width: 100%; }
+  main :is(button, .composer-review-link) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  main { overflow-wrap: anywhere; }
+  #report :is(.identity,.preview-workspace,.site-heading > div,.check-filters select,.preview-heading select) { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 350px) {
+  main#main { padding-inline: 12px; }
+  #page-inventory { grid-template-columns: minmax(0,1fr); }
+  #address-trail button { grid-area: auto; grid-column: 1 / -1; }
 }
