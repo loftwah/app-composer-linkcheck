@@ -135,3 +135,10 @@ export function compareShareImageBytes(report, input) {
         }),
     };
 }
+// Hash only the selected bytes. No decoding, object URLs, network or file metadata.
+export async function originalFingerprint(file) {
+    if (!file.size || file.size > 16 * 1024 * 1024)
+        return null;
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}

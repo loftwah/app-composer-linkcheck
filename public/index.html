@@ -346,11 +346,15 @@
               <p id="expected-image-help" class="small">Paste the address you meant to publish. Link Check compares it here without requesting it.</p>
               <p id="expected-image-status" role="status"></p>
               <ul id="expected-image-results" class="small" hidden></ul>
+              <label for="original-image">Compare your original file</label>
+              <p id="original-help" class="small">Choose an image up to 16 MiB. It stays on this device. JSON and Markdown include its fingerprint and results.</p>
+              <input id="original-image" type="file" accept="image/*" aria-describedby="original-help original-status" />
+              <p id="original-status" role="status" class="small"></p>
+              <p id="expected-image-sha256-status" role="status"></p>
               <label for="expected-image-sha256">Expected image SHA-256</label>
               <input id="expected-image-sha256" type="text" maxlength="128" autocomplete="off"
                 autocapitalize="none" spellcheck="false" aria-describedby="expected-image-sha256-help expected-image-sha256-status" />
-              <p id="expected-image-sha256-help" class="small">Paste the fingerprint from your release receipt to compare with the bytes Link Check inspected.</p>
-              <p id="expected-image-sha256-status" role="status"></p>
+              <p id="expected-image-sha256-help" class="small">You can also paste a fingerprint here. Recompressing an image changes its bytes. Social networks may still show a cached copy.</p>
             </details>
           </section>
         </div>

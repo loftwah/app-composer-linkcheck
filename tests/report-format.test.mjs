@@ -205,3 +205,10 @@ test("JSON carries independent local URL and byte verdicts even in the portable 
   assert.equal(JSON.parse(reportJSON(report, url + "?token=secret", expected + "0")).imageComparison, undefined);
   assert.deepEqual(JSON.parse(reportJSON(report, "", expected)).imageComparison.bytes.expected, expected);
 });
+
+test("local originals hash exact bytes and reject empty or oversized files before reading", async () => {
+  const { originalFingerprint } = await import("../public/public-url.js");
+  assert.equal(await originalFingerprint(new Blob(["abc"])), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  for (const size of [0, 16 * 1024 * 1024 + 1])
+    assert.equal(await originalFingerprint({ size, arrayBuffer: () => assert.fail("read") }), null);
+});

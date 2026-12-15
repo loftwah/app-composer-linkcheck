@@ -1,4 +1,4 @@
-import { previewHandoff } from "./public-url.js";
+import { originalFingerprint, previewHandoff } from "./public-url.js";
 import { PreviewImages } from "./preview-images.js";
 import {
   rememberReport,
@@ -13,6 +13,9 @@ import {
   type InspectionReport,
 } from "./inspection-report.js";
 const elements = {
+  "#original-image":
+    document.querySelector<HTMLInputElement>("#original-image")!,
+  "#original-status": document.querySelector<HTMLElement>("#original-status")!,
   "#theme": document.querySelector<HTMLButtonElement>("#theme")!,
   "#solid-controls":
     document.querySelector<HTMLButtonElement>("#solid-controls")!,
@@ -247,7 +250,48 @@ function renderExpectedImageBytes() {
       ? "Enter a 64-character SHA-256 fingerprint."
       : "";
 }
-$("#expected-image-sha256").addEventListener("input", renderExpectedImageBytes);
+let fileAttempt = 0;
+function resetOriginal() {
+  fileAttempt++;
+  $("#original-image").value = "";
+  $("#original-status").textContent = "";
+  $("#export").disabled = $("#markdown").disabled = false;
+}
+$("#expected-image-sha256").addEventListener("input", () => {
+  resetOriginal();
+  renderExpectedImageBytes();
+});
+$("#original-image").addEventListener("change", async () => {
+  const file = $("#original-image").files?.[0];
+  const attempt = ++fileAttempt;
+  const field = $("#expected-image-sha256");
+  const status = $("#original-status");
+  field.value = "";
+  renderExpectedImageBytes();
+  if (!file || !report) {
+    resetOriginal();
+    return;
+  }
+  $("#export").disabled = $("#markdown").disabled = true;
+  status.textContent = "Calculating the fingerprint on this device…";
+  try {
+    const fingerprint = await originalFingerprint(file);
+    // A manual edit, a replacement file or another inspection takes precedence.
+    if (attempt !== fileAttempt) return;
+    field.value = fingerprint ?? "";
+    status.textContent = fingerprint
+      ? ""
+      : "Choose a non-empty file up to 16 MiB.";
+    renderExpectedImageBytes();
+  } catch {
+    if (attempt === fileAttempt)
+      status.textContent =
+        "Couldn’t read that file. Choose another or paste its fingerprint.";
+  } finally {
+    if (attempt === fileAttempt)
+      $("#export").disabled = $("#markdown").disabled = false;
+  }
+});
 
 function identity() {
   if (!report) return;
@@ -297,6 +341,7 @@ function clearReport() {
   previewImages.clear();
   $("#site-icon").removeAttribute("src");
   report = undefined;
+  resetOriginal();
   $("#expected-image").value = "";
   $("#expected-image-sha256").value = "";
   renderExpectedImageBytes();
