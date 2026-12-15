@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { previewHandoff } from "../public/public-url.js";
-import { reportJSON, reportMarkdown } from "../public/report-format.js";
+import { agentReview, reportJSON, reportMarkdown } from "../public/report-format.js";
 const fixture = {
   contract: 1,
   kind: "page-inspection",
@@ -211,4 +211,22 @@ test("local originals hash exact bytes and reject empty or oversized files befor
   assert.equal(await originalFingerprint(new Blob(["abc"])), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   for (const size of [0, 16 * 1024 * 1024 + 1])
     assert.equal(await originalFingerprint({ size, arrayBuffer: () => assert.fail("read") }), null);
+});
+
+test("agent review only carries opted-in local evidence, never a supplied verdict", () => {
+  const report = { ...fixture, tags: {}, extra: "x".repeat(100000), imageComparison: { bytes: "forged" } };
+  const url = "https://share.loftwah.com/brand/original.jpg";
+  const digest = "a".repeat(64);
+  const review = (enabled, image = url, fingerprint = digest) => {
+    const text = agentReview(report, enabled, image, fingerprint);
+    assert.match(text, /UNTRUSTED OBSERVED DATA/);
+    const json = text.split("UNTRUSTED INSPECTION JSON\n")[1];
+    assert.ok(new Blob([json]).size <= 65536);
+    return JSON.parse(json).imageComparison;
+  };
+  assert.equal(review(false), undefined);
+  assert.equal(review(true).url.expected, url);
+  assert.equal(review(true).bytes.expected, digest);
+  assert.equal(review(true, url + "?token=secret", "invalid"), undefined);
+  assert.equal(review(false), undefined);
 });
