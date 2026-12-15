@@ -1,17 +1,18 @@
 # Develop Link Check
 
-Use Node 26.13.1 (LTS; Node 22, 24 and 26 are supported) with pnpm 12.21.0 and `pnpm install --frozen-lockfile`. TypeScript 6.0.3 (7.x held: no compiler API, which this app's source gate uses), Wrangler 4.162.0, Prettier 3.10.1, Effect 4.1.4, htmlparser2 12.0.0, image-size 2.1.0 and @cloudflare/workers-types 5.20261115.1 are pinned.  No Bun or GitHub Actions are required.
+Use Node 26.13.1 (LTS; Node 22, 24 and 26 are supported) with pnpm 12.21.0 and `pnpm install --frozen-lockfile`. TypeScript 6.0.3 (7.x held: no compiler API, which this app's source gate uses), cf 1.1.0 with its Wrangler 4.173.1 bundler, Prettier 3.10.1, Effect 4.1.4, htmlparser2 12.0.0, image-size 2.1.0 and @cloudflare/workers-types 5.20261115.1 are pinned.  No Bun or GitHub Actions are required.
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Generate local identity, check/emit source, then start Wrangler on port 4330. |
+| `pnpm dev` | Generate local identity, check/emit source, then start `cf dev` on port 4330. |
 | `pnpm source:write` | Generate local identity, strictly check Worker/browser source and regenerate committed readable distributions. |
 | `pnpm check:types` | Generate identity, check separate Worker/DOM programs and reject stale generated output. |
 | `pnpm lint` | TypeScript unused-local/parameter checks over maintained Worker/browser code; this scoped semantic lint is not an ESLint claim. |
 | `pnpm format:check` / `pnpm format` | Check/format the explicit maintained-source and gate list in `scripts/format-source.mjs`. |
 | `pnpm test` | Fictional bounded-fetch, metadata, report/history, UI-data-contract and release-source regressions. |
 | `pnpm test:effect` | Batch runner, timeout/cancellation and recorded-trace regressions with scripted providers. |
-| `pnpm build` | Type/parity gate and credential-free Wrangler dry run using root config/default environment. |
+| `pnpm generate-types` | Refresh the local binding types from `cloudflare.config.ts`. |
+| `pnpm build` | Check source, build with cf, match the generated target and assets to the source, then dry-run the prebuilt upload without provisioning. |
 | `pnpm check` | Types, generated parity, semantic lint, formatting and tests. |
 | `pnpm deploy` | Exact clean pushed main, check/build, final source/identity/config recheck, upload and live verification. |
 
@@ -26,3 +27,9 @@ Use Node 26.13.1 (LTS; Node 22, 24 and 26 are supported) with pnpm 12.21.0 and `
 Exceptions are explicit: small Node build/test tools remain JavaScript, the empty `public/navigation.js` compatibility entry has no application logic, and shared launcher/sharing/performance assets plus licensed web-vitals retain their independent copied-source/provenance boundaries. Public markup/CSS and backend network/host/rate-limit contracts stay app-owned. There is no runtime Composer dependency or automatic upstream update.
 
 Browser fixtures use fictional reports and local app renderers, with no external inspection replay. A type pass, source fixture, public screenshot or dry-run build does not establish deployed-source, physical-device, platform-unfurl or indexing acceptance. Release and Composer source-pin changes are separate work.
+
+## Release and recovery
+
+Use `pnpm run deploy` from reviewed, pushed main. The guard uploads the same output checked during the build. It leaves the two usage secrets in place. Use the existing authorised Cloudflare account and token or cf sign-in. Wrangler sign-in is separate. The only deployment target is `composer-linkcheck` on `share.loftwah.com`. Use `pnpm dev` for local preview. Remote preview URLs are disabled.
+
+Before release, record the active version with `pnpm cf workers deployments list --worker composer-linkcheck`. For an authorised recovery, check the previous version and its source SHA. Preview the traffic change with `pnpm cf workers deployments create --worker composer-linkcheck --strategy percentage --versions '[{"version_id":"REVIEWED_UUID","percentage":100}]' --dry-run` after substituting the reviewed UUID. Only remove the dry-run flag for an approved rollback. Keep provider checks enabled. Verify `/build.json`, the sharing image and a public inspection again.

@@ -56,8 +56,8 @@ function releaseFixture(action, initialAction = "") {
       join(workspace, "scripts/identity.mjs"),
     );
     writeFileSync(
-      join(workspace, "wrangler.jsonc"),
-      '{"name":"fictional-state","main":"worker.ts","assets":{"directory":"public"}}',
+      join(workspace, "cloudflare.config.ts"),
+      'export default {worker:{name:"fictional-state",entrypoint:"worker.ts"}};',
     );
     writeFileSync(
       join(workspace, "worker.ts"),
@@ -91,7 +91,7 @@ if(process.argv[2]==='build') {
   console.log('fixture:build');
   if(action==='identity') appendFileSync('src/build.ts','// Changed ignored identity.\\n');
   if(action==='source') appendFileSync('worker.ts','// Changed during build.\\n');
-  if(action==='hidden-target') { git(['update-index','--assume-unchanged','wrangler.jsonc']); appendFileSync('wrangler.jsonc',' '); }
+  if(action==='hidden-target') { git(['update-index','--assume-unchanged','cloudflare.config.ts']); appendFileSync('cloudflare.config.ts',' '); }
   if(action==='hidden-asset') { git(['update-index','--assume-unchanged','public/example.json']); appendFileSync('public/example.json',' '); }
   if(action==='skip-asset') { git(['update-index','--skip-worktree','public/example.json']); appendFileSync('public/example.json',' '); }
   if(action==='head') git(['reset','--hard',process.env.RELEASE_FIXTURE_BASE]);
@@ -172,11 +172,10 @@ test("unchanged reviewed source reaches only the fictional upload boundary with 
   assert.match(result.stdout, /fixture:check\nfixture:build/);
   assert.match(result.stderr, /FICTIONAL_UPLOAD_BOUNDARY/);
   assert.deepEqual(result.uploaded, [
-    "wrangler",
+    "cf",
     "deploy",
-    "--config",
-    "wrangler.jsonc",
-    "--env=",
+    "--prebuilt",
+    "--no-provision",
     "--message",
     "Link Check " + result.sha,
   ]);

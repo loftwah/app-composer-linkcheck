@@ -5,13 +5,13 @@
   "type": "module",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
-    "dev": "pnpm source:write && wrangler dev --config wrangler.jsonc --env= --port 4330",
+    "dev": "pnpm source:write && cf dev -- --port 4330",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
     "test": "node scripts/identity.mjs && node --experimental-strip-types --test tests/*.test.mjs",
     "test:metadata": "node --experimental-strip-types --test tests/metadata.test.mjs",
     "test:fetch": "node --experimental-strip-types --test tests/fetch.test.mjs",
     "test:effect": "node scripts/identity.mjs && node --experimental-strip-types --test tests/batch.test.mjs tests/effect-runtime.test.mjs tests/effect-demo.test.mjs",
-    "build": "pnpm check:types && wrangler deploy --config wrangler.jsonc --env= --dry-run --outdir dist",
+    "build": "pnpm check:types && cf build && node scripts/verify-output.mjs && cf deploy --prebuilt --no-provision --dry-run",
     "deploy": "node scripts/deploy.mjs",
     "test:identity": "node --experimental-strip-types --test tests/identity.test.mjs",
     "test:diagnostics": "node --experimental-strip-types --test tests/diagnostics.test.mjs",
@@ -19,7 +19,8 @@
     "check:types": "node scripts/identity.mjs && node scripts/build-source.mjs --check",
     "lint": "node scripts/identity.mjs && node scripts/build-source.mjs --lint",
     "format:check": "node scripts/format-source.mjs --check",
-    "format": "node scripts/format-source.mjs --write"
+    "format": "node scripts/format-source.mjs --write",
+    "generate-types": "cf workers types --no-include-runtime"
   },
   "dependencies": {
     "effect": "4.1.4",
@@ -27,10 +28,11 @@
     "image-size": "2.1.0"
   },
   "devDependencies": {
-    "wrangler": "4.162.0",
-    "typescript": "6.0.3",
     "@cloudflare/workers-types": "5.20261115.1",
-    "prettier": "3.10.1"
+    "cf": "1.1.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "wrangler": "4.173.1"
   },
   "engines": {
     "node": ">=22.23.5 <23 || >=24.22.3 <25 || >=26.13.1 <27"

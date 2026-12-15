@@ -22,7 +22,7 @@ const sha = git(["rev-parse", "HEAD"]);
 const identitySource = Buffer.from("export const sha = '" + sha + "';\n");
 const root = realpathSync(".");
 const remote = git(["remote", "get-url", "origin"]);
-const targetConfig = readFileSync("wrangler.jsonc");
+const targetConfig = readFileSync("cloudflare.config.ts");
 const objectFormat = git(["rev-parse", "--show-object-format"]);
 const files = git(["ls-tree", "-r", "-z", sha])
   .split("\0")
@@ -43,7 +43,7 @@ const unchanged = (withIdentity = true) => {
       git(["rev-parse", "HEAD"]) !== sha ||
       git(["rev-parse", "refs/remotes/origin/main"]) !== sha ||
       git(["remote", "get-url", "origin"]) !== remote ||
-      !readFileSync("wrangler.jsonc").equals(targetConfig) ||
+      !readFileSync("cloudflare.config.ts").equals(targetConfig) ||
       (withIdentity && !readFileSync("src/build.ts").equals(identitySource))
     )
       throw new Error("Source or target identity changed");
@@ -117,11 +117,10 @@ try {
     execFileSync(
       "pnpm",
       [
-        "wrangler",
+        "cf",
         "deploy",
-        "--config",
-        "wrangler.jsonc",
-        "--env=",
+        "--prebuilt",
+        "--no-provision",
         "--message",
         "Link Check " + sha,
       ],
