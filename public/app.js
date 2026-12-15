@@ -15,6 +15,7 @@ const elements = {
     "#preview-description": document.querySelector("#preview-description"),
     "#preview-host": document.querySelector("#preview-host"),
     "#preview-image": document.querySelector("#preview-image"),
+    "#image-gap": document.querySelector("#image-gap"),
     "#image-proof": document.querySelector("#image-proof"),
     "#image-dimensions": document.querySelector("#image-dimensions"),
     "#expected-image": document.querySelector("#expected-image"),
@@ -132,6 +133,7 @@ function preview() {
                 ? report.description
                 : first("og:description")) || report.description;
     $("#preview-host").textContent = new URL(report.url).hostname;
+    $("#image-gap").hidden = search || image?.status === "verified";
     $("#preview-image").hidden = search || image?.status !== "verified";
     $("#preview-image").removeAttribute("src");
     if (search || image?.status !== "verified")
@@ -368,7 +370,7 @@ function renderReport(data) {
     }, null, 2);
     $("#report").hidden = false;
     $("#empty").hidden = true;
-    setStatus("Inspection complete. Export this report or review the findings below.");
+    setStatus("Inspection complete. Export this report or review the findings below.", "complete");
     identity();
     preview();
     renderExpectedImage();
@@ -387,7 +389,7 @@ $("#inspect").addEventListener("submit", async (event) => {
     $("#cancel").hidden = false;
     $("#submit").disabled = true;
     $("#submit").textContent = "Inspecting…";
-    setStatus("Reading the public page, site icons and share images…");
+    setStatus("Reading the public page, site icons and share images…", "reading");
     clearReport();
     rememberPending(true);
     try {
@@ -585,16 +587,14 @@ $("#copy").addEventListener("click", async () => {
         await navigator.clipboard.writeText(agentText());
         if (!isCurrentCopy())
             return;
-        $("#status").textContent =
-            "Agent review copied. Paste it into your coding agent; it grants no execution permission.";
+        setStatus("Agent review copied. Paste it into your coding agent; it grants no execution permission.");
     }
     catch {
         if (!isCurrentCopy())
             return;
         $("#agent-review-details").open = true;
         $("#agent-review-details").scrollIntoView({ block: "start" });
-        $("#status").textContent =
-            "Clipboard unavailable. Select the agent review text below and copy it.";
+        setStatus("Clipboard unavailable. Select the agent review text below and copy it.");
     }
 });
 $("#markdown").addEventListener("click", () => {
