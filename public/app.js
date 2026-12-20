@@ -105,10 +105,14 @@ $("#theme").addEventListener("click", () => {
     themeLabel();
 });
 const materialKey = "linkcheck:control-material";
-const material = $("#solid-controls");
+const materialButtons = [
+    $("#solid-controls"),
+    document.querySelector("#solid-entry"),
+];
 function setSolidControls(solid) {
     document.documentElement.dataset.material = solid ? "solid" : "system";
-    material.setAttribute("aria-pressed", String(solid));
+    for (const material of materialButtons)
+        material.setAttribute("aria-pressed", String(solid));
 }
 try {
     setSolidControls(localStorage.getItem(materialKey) === "solid");
@@ -116,16 +120,17 @@ try {
 catch {
     setSolidControls(false);
 }
-material.addEventListener("click", () => {
-    const solid = material.getAttribute("aria-pressed") !== "true";
-    setSolidControls(solid);
-    try {
-        localStorage.setItem(materialKey, solid ? "solid" : "system");
-    }
-    catch {
-        // The choice still applies to this page when browser storage is unavailable.
-    }
-});
+for (const material of materialButtons)
+    material.addEventListener("click", () => {
+        const solid = material.getAttribute("aria-pressed") !== "true";
+        setSolidControls(solid);
+        try {
+            localStorage.setItem(materialKey, solid ? "solid" : "system");
+        }
+        catch {
+            // The choice still applies to this page when browser storage is unavailable.
+        }
+    });
 function preview() {
     if (!report)
         return;
@@ -589,7 +594,9 @@ $("#inspect").addEventListener("submit", async (event) => {
         rememberPending(false);
         let message = cancelled
             ? "Inspection cancelled. Use Inspect page to try again."
-            : error.message;
+            : error instanceof TypeError || error instanceof SyntaxError
+                ? "Couldn’t load the report. Check your connection and inspect the page again."
+                : error.message;
         if (previous) {
             $("#expected-image").value = previousImage;
             $("#expected-image-sha256").value = previousDigest;

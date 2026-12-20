@@ -168,11 +168,16 @@
           Inspect a public HTTPS page and compare its share image with your original.
         </p>
         <p id="device-note">
-          Phone and desktop browsers can export the report. Phone checks used an emulator.
+          Save the report as Markdown or JSON.
         </p>
       </section>
       <form id="inspect">
-        <label for="url">Public page URL</label>
+        <div class="address-tools">
+          <label for="url">Public page URL</label>
+          <button type="button" class="secondary" id="solid-entry" aria-pressed="false">
+            <span class="material-check" aria-hidden="true"></span>Solid controls
+          </button>
+        </div>
         <div class="input-row">
           <input
             id="url"
