@@ -1,3 +1,4 @@
+import { snapshotPanel } from "./snapshot.js";
 import {
   publicUrl,
   originalFingerprint,
@@ -114,6 +115,7 @@ function $<K extends keyof typeof elements>(selector: K): (typeof elements)[K] {
 const previewImages = new PreviewImages();
 const handoff = previewHandoff(location.hash);
 let report: InspectionReport | undefined;
+const resetSnapshot = snapshotPanel(() => report);
 let changes: ImageRecheck;
 let controller: AbortController | undefined;
 let generation = 0;
@@ -384,6 +386,7 @@ function setStatus(text: string, state?: string) {
 // A failed run must not leave the previous run's numbers in the DOM where a
 // screen reader or a later render could still read them as current.
 function clearReport() {
+  resetSnapshot();
   previewImages.clear();
   $("#address-trail").querySelector("ol")!.replaceChildren();
   $("#site-icon").removeAttribute("src");

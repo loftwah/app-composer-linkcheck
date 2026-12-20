@@ -1,4 +1,5 @@
 // Generated from checked TypeScript; edit src/browser or src/publisher.mts. MIT.
+import { snapshotPanel } from "./snapshot.js";
 import { publicUrl, originalFingerprint, previewHandoff, } from "./public-url.js";
 import { PreviewImages } from "./preview-images.js";
 import { rememberReport, rememberPending, restoredInspection, } from "./navigation-draft.js";
@@ -73,6 +74,7 @@ function $(selector) {
 const previewImages = new PreviewImages();
 const handoff = previewHandoff(location.hash);
 let report;
+const resetSnapshot = snapshotPanel(() => report);
 let changes;
 let controller;
 let generation = 0;
@@ -336,6 +338,7 @@ function setStatus(text, state) {
 // A failed run must not leave the previous run's numbers in the DOM where a
 // screen reader or a later render could still read them as current.
 function clearReport() {
+    resetSnapshot();
     previewImages.clear();
     $("#address-trail").querySelector("ol").replaceChildren();
     $("#site-icon").removeAttribute("src");

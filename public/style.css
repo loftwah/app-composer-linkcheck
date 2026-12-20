@@ -1007,3 +1007,40 @@ main .intro #device-note {
   #page-inventory { grid-template-columns: minmax(0,1fr); }
   #address-trail button { grid-area: auto; grid-column: 1 / -1; }
 }
+
+#snapshot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding-inline: clamp(12px,2vw,24px);
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+#snapshot summary { font-weight: 650; padding-block: 14px; }
+#snapshot[open] { padding-bottom: 18px; }
+#snapshot > p { margin: 0 0 12px; max-width: 76ch; }
+#snapshot-file {
+  display: block;
+  margin: 8px 0 12px;
+  width: 100%;
+  max-width: 32rem;
+  min-height: 44px;
+}
+#snapshot-status { font-weight: 650; }
+.snapshot-actions {display:flex; gap:8px; flex-wrap:wrap}
+#snapshot-result > p { margin: 8px 0; }
+#snapshot-result > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 8px 18px;
+  padding-block: 14px;
+  border-top: 1px solid var(--border);
+}
+#snapshot-result strong { grid-column: 1/-1; }
+#snapshot-result small { display: block; color: var(--muted); }
+#snapshot-result bdi { display: block; white-space: pre-wrap; }
+#snapshot-result > div > div:last-child { border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; }
+@media (max-width: 680px) {
+  #snapshot-result > div { grid-template-columns: minmax(0,1fr); }
+  #snapshot button { white-space: normal; max-width: 100%; }
+}

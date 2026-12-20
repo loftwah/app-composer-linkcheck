@@ -104,6 +104,28 @@ for (const [engine, width, scale] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await p.locator("#snapshot summary").click();
+    const earlier = { ...fixture, title: "<i>Earlier title</i>" };
+    await q("snapshot-file").setInputFiles({
+      name: "earlier.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(earlier)),
+    });
+    await q("snapshot-save").waitFor();
+    assert.equal(await p.locator("#snapshot-result i").count(), 0);
+    assert((await q("snapshot-result").innerText()).includes(earlier.title));
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const [comparison] = await Promise.all([
+      p.waitForEvent("download"),
+      q("snapshot-save").click(),
+    ]);
+    const comparisonData = JSON.parse(await readFile(await comparison.path(), "utf8"));
+    assert.deepEqual(comparisonData.changes, [
+      {group:"Page",label:"Title",saved:[earlier.title],current:[fixture.title]},
+    ]);
+    await q("snapshot-clear").click();
+    assert.equal(await q("snapshot-file").inputValue(), "");
+    assert.equal(await q("snapshot-result").innerText(), "");
     assert.equal(inspections, 1);
     await p.locator('.report-links a[href="#url"]').click();
     await p.locator("#url:focus").waitFor();
