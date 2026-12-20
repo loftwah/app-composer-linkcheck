@@ -1,0 +1,94 @@
+[
+  {
+    "width": 1440,
+    "measurements": [
+      {
+        "theme": "dark",
+        "tone": "white",
+        "menu": 8.37,
+        "title": 13.81,
+        "tag": 7.29
+      },
+      {
+        "theme": "dark",
+        "tone": "black",
+        "menu": 8.37,
+        "title": 13.81,
+        "tag": 7.29
+      },
+      {
+        "theme": "light",
+        "tone": "white",
+        "menu": 6.12,
+        "title": 13.72,
+        "tag": 5.56
+      },
+      {
+        "theme": "light",
+        "tone": "black",
+        "menu": 6.12,
+        "title": 13.72,
+        "tag": 5.56
+      }
+    ],
+    "sha": "23dd8031e2bb4c444b2e9e38724bf0a65b332767",
+    "match": "Open Graph: Image bytes match. X / Twitter: Image bytes match.",
+    "md": 15172,
+    "controls": {
+      "select": {
+        "x": 1056,
+        "y": -7289.5625,
+        "width": 240,
+        "height": 48
+      },
+      "shape": "- combobox \"Preview shape\":\n  - option \"Open Graph / LinkedIn\" [selected]\n  - option \"X / Twitter\"\n  - option \"Messaging compact\"\n  - option \"Search result\""
+    },
+    "recheck": "Since 12/20/2026, 6:52:55 PMOpen Graph · Same image URL and bytes.X / Twitter · Same image URL and bytes.JSON and Markdown include the available fingerprints from both checks."
+  },
+  {
+    "width": 390,
+    "measurements": [
+      {
+        "theme": "dark",
+        "tone": "white",
+        "menu": 8.35,
+        "title": 13.81,
+        "tag": 7.29
+      },
+      {
+        "theme": "dark",
+        "tone": "black",
+        "menu": 8.35,
+        "title": 13.81,
+        "tag": 7.29
+      },
+      {
+        "theme": "light",
+        "tone": "white",
+        "menu": 6.5,
+        "title": 13.72,
+        "tag": 5.56
+      },
+      {
+        "theme": "light",
+        "tone": "black",
+        "menu": 6.5,
+        "title": 13.72,
+        "tag": 5.56
+      }
+    ],
+    "sha": "23dd8031e2bb4c444b2e9e38724bf0a65b332767",
+    "match": "Open Graph: Image bytes match. X / Twitter: Image bytes match.",
+    "md": 15172,
+    "controls": {
+      "select": {
+        "x": 36,
+        "y": -8904.78125,
+        "width": 318,
+        "height": 48
+      },
+      "shape": "- combobox \"Preview shape\":\n  - option \"Open Graph / LinkedIn\" [selected]\n  - option \"X / Twitter\"\n  - option \"Messaging compact\"\n  - option \"Search result\""
+    },
+    "recheck": "Since 12/20/2026, 6:53:06 PMOpen Graph · Same image URL and bytes.X / Twitter · Same image URL and bytes.JSON and Markdown include the available fingerprints from both checks."
+  }
+]
