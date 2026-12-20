@@ -21,6 +21,8 @@ import {
   type InspectionReport,
 } from "./inspection-report.js";
 const elements = {
+  "#copy-status": document.querySelector<HTMLElement>("#copy-status")!,
+  "#copy-help": document.querySelector<HTMLElement>("#copy-help")!,
   "#address-trail":
     document.querySelector<HTMLDetailsElement>("#address-trail")!,
   "#card-verdict": document.querySelector<HTMLElement>("#card-verdict")!,
@@ -411,6 +413,8 @@ function clearReport() {
     $(selector).replaceChildren();
   for (const selector of [
     "#raw",
+    "#copy-status",
+    "#copy-help",
     "#agent-review",
     "#discovery-evidence",
     "#summary-count",
@@ -811,8 +815,13 @@ function inventory() {
       ? "Discovery was not requested. Tick the optional check and inspect again to read robots.txt and one sitemap."
       : JSON.stringify(report.discovery, null, 2);
 }
+function resetCopy() {
+  $("#copy-status").textContent = "";
+  $("#copy-help").textContent = "";
+  return ++copyAttempt;
+}
 function renderReview() {
-  copyAttempt++;
+  resetCopy();
   const include = $("#include-comparison").checked;
   $("#recheck").disabled = $("#export").disabled;
   const preview = $("#agent-review");
@@ -839,7 +848,7 @@ $("#copy").addEventListener("click", async () => {
   if (!report) return;
   const copiedReport = report;
   const inspection = generation;
-  const attempt = ++copyAttempt;
+  const attempt = resetCopy();
   const isCurrentCopy = () =>
     !leaving &&
     report === copiedReport &&
@@ -849,16 +858,20 @@ $("#copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("#agent-review").textContent ?? "");
     if (!isCurrentCopy()) return;
-    setStatus(
-      "Agent review copied. Paste it into your coding agent; it grants no execution permission.",
-    );
+    $("#copy-status").textContent =
+      "Agent review copied. Your agent still needs permission to act.";
   } catch {
     if (!isCurrentCopy()) return;
     $("#agent-review-details").open = true;
     $("#agent-review-details").scrollIntoView({ block: "start" });
-    setStatus(
-      "Clipboard unavailable. Select the agent review text below and copy it.",
-    );
+    const preview = $("#agent-review");
+    preview.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    selection?.selectAllChildren(preview);
+    $("#copy-help").textContent =
+      selection && selection.toString() === preview.textContent
+        ? "Copy the selected review with your browser."
+        : "Select the review below and copy it.";
   }
 });
 $("#markdown").addEventListener("click", () => {

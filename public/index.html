@@ -309,6 +309,7 @@
             </button>
           </div>
         </div>
+        <div class="small" id="copy-status" role="status"></div>
         <details id="snapshot">
           <summary>Compare a saved report</summary>
           <p class="small">Choose a full JSON export for this page. See where page and image redirects changed, even if the final address stayed the same. Compare titles, tags, image files and checks on this device. The file stays separate from your current report.</p>
@@ -453,7 +454,8 @@
           </details>
           <details id="agent-review-details">
             <summary>Agent review text</summary>
-            <pre id="agent-review"></pre>
+            <div class="small" id="copy-help" role="status"></div>
+            <pre id="agent-review" tabindex="-1" aria-describedby="copy-help"></pre>
           </details>
         </section>
         <details class="guidance">
