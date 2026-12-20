@@ -105,7 +105,7 @@ for (const [engine, width, scale] of [
       ),
     );
     await p.locator("#snapshot summary").click();
-    const earlier = { ...fixture, title: "<i>Earlier title</i>" };
+    const earlier = { ...fixture, title: "<i>Earlier title</i>", redirects:["https://example.com/older",fixture.url] };
     await q("snapshot-file").setInputFiles({
       name: "earlier.json",
       mimeType: "application/json",
@@ -122,6 +122,7 @@ for (const [engine, width, scale] of [
     const comparisonData = JSON.parse(await readFile(await comparison.path(), "utf8"));
     assert.deepEqual(comparisonData.changes, [
       {group:"Page",label:"Title",saved:[earlier.title],current:[fixture.title]},
+      {group:"Page",label:"Redirects",saved:["1. https://example.com/older","2. https://example.com/"],current:["1. https://example.com/"]},
     ]);
     await q("snapshot-clear").click();
     assert.equal(await q("snapshot-file").inputValue(), "");

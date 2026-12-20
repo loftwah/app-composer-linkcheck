@@ -72,3 +72,64 @@ test("reject malformed, oversized, shortened or unrelated reports", () => {
   ])
     assert.throws(() => compareSnapshot(text, fixture));
 });
+test("intermediate redirects, direct responses and older reports remain distinct", () => {
+  const direct = { ...fixture, requestedUrl: fixture.url, redirects: [] };
+  const saved = {
+    ...direct,
+    redirects: ["https://example.com/archive", fixture.url],
+  };
+  const changes = compareSnapshot(JSON.stringify(saved), direct).changes;
+  assert.deepEqual(changes, [
+    {
+      group: "Page",
+      label: "Redirects",
+      saved: ["1. https://example.com/archive", "2. " + fixture.url],
+      current: ["Direct response"],
+    },
+  ]);
+  const legacy = { ...direct, redirects: undefined };
+  assert.deepEqual(
+    compareSnapshot(JSON.stringify(legacy), direct).changes[0].saved,
+    [],
+  );
+});
+test("compare the Open Graph image route and transfer size even with unchanged bytes at the final URL", () => {
+  const image = {
+    ...fixture.images[0],
+    type: "image/png",
+    bytes: 1024,
+    redirects: [],
+  };
+  const report = { ...fixture, images: [image] };
+  const saved = {
+    ...report,
+    images: [
+      {
+        ...image,
+        redirects: ["https://example.com/asset", image.url],
+        bytes: 900,
+        type: "image/webp",
+      },
+    ],
+  };
+  const result = compareSnapshot(JSON.stringify(saved), report);
+  assert.deepEqual(
+    result.changes.map((c) => c.label),
+    ["Redirects", "Media type", "Image bytes"],
+  );
+  assert(result.changes.every((c) => c.group === "Open Graph"));
+});
+test("a broken or unsafe route cannot enter a comparison", () => {
+  for (const redirects of [
+    false,
+    [null],
+    ["https://name:secret@example.com/", fixture.url],
+    ["https://example.com/wrong"],
+    [fixture.url, fixture.url, fixture.url, fixture.url],
+    [],
+  ]) {
+    assert.throws(() =>
+      compareSnapshot(JSON.stringify({ ...fixture, redirects }), fixture),
+    );
+  }
+});

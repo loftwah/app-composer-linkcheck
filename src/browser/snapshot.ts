@@ -11,6 +11,33 @@ const cap = 65536;
 type Row = { group: string; label: string; saved: string[]; current: string[] };
 const invalid =
   "Choose a full Link Check JSON report. Shortened exports lack the page details needed here.";
+// An explicit empty array means a direct response. Older reports may have
+// no trail at all. Never infer a direct response from a missing field.
+function route(record?: {
+  url?: string;
+  redirects?: unknown;
+  requestedUrl?: unknown;
+  declared?: unknown;
+}) {
+  if (record?.redirects === undefined) return [];
+  const hops = record.redirects;
+  if (!Array.isArray(hops) || hops.length > 3 || !record.url)
+    throw Error(invalid);
+  try {
+    const final = publicUrl(record.url).href;
+    if (!hops.length) {
+      const start = record.requestedUrl ?? record.declared;
+      if (typeof start === "string" && publicUrl(start).href !== final)
+        throw Error(invalid);
+      return ["Direct response"];
+    }
+    const addresses = hops.map((hop) => publicUrl(hop).href);
+    if (addresses.at(-1) !== final) throw Error(invalid);
+    return addresses.map((url, i) => `${i + 1}. ${url}`);
+  } catch {
+    throw Error(invalid);
+  }
+}
 export function compareSnapshot(text: string, current: InspectionReport) {
   let saved: InspectionReport;
   try {
@@ -58,6 +85,8 @@ export function compareSnapshot(text: string, current: InspectionReport) {
   ] as const) {
     compare("Page", label, value(saved[key]), value(current[key]));
   }
+  if (saved.redirects !== undefined || current.redirects !== undefined)
+    compare("Page", "Redirects", route(saved), route(current));
   const tagNames = new Set([
     ...Object.keys(saved.tags),
     ...Object.keys(current.tags),
@@ -74,8 +103,12 @@ export function compareSnapshot(text: string, current: InspectionReport) {
   for (const { kind } of image.images) {
     const a = saved.images.find((i) => i.kind === kind);
     const b = current.images.find((i) => i.kind === kind);
+    if (a?.redirects !== undefined || b?.redirects !== undefined)
+      compare(kind, "Redirects", route(a), route(b));
     for (const [key, label] of [
       ["status", "Result"],
+      ["type", "Media type"],
+      ["bytes", "Image bytes"],
       ["url", "Resolved URL"],
       ["sha256", "SHA-256"],
       ["width", "Width"],
