@@ -5,3 +5,6 @@ dist/
 .env*
 src/build.ts
 .playwright-cli/
+output/
+.release/
+.cloudflare/

@@ -18,11 +18,11 @@
     <meta property="og:url" content="https://share.loftwah.com/" />
     <meta
       property="og:image"
-      content="https://share.loftwah.com/brand/linkcheck-share-20261018.jpg"
+      content="https://share.loftwah.com/brand/linkcheck-share-inspection-20261201.jpg"
     />
     <meta
       property="og:image:alt"
-      content="Link Check: inspect site icons, share previews and SEO. A technician traces a cyan cable to a faulty connector in an orbital bay."
+      content="Link Check. See what your links share. A magnifying glass with a lightning bolt over a page preview on cyan."
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -31,12 +31,12 @@
     <meta name="twitter:description" content="Inspect live Open Graph and SEO metadata, verify image dimensions and export a dated report for your agent." />
     <meta
       name="twitter:image:alt"
-      content="Link Check: inspect site icons, share previews and SEO. A technician traces a cyan cable to a faulty connector in an orbital bay."
+      content="Link Check. See what your links share. A magnifying glass with a lightning bolt over a page preview on cyan."
     />
     <meta property="og:image:type" content="image/jpeg" />
     <meta
       name="twitter:image"
-      content="https://share.loftwah.com/brand/linkcheck-share-20261018.jpg"
+      content="https://share.loftwah.com/brand/linkcheck-share-inspection-20261201.jpg"
     />
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/linkcheck-icon-20261018-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/brand/linkcheck-icon-20261018-48.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/linkcheck-icon-20261018-180.png">
@@ -140,6 +140,16 @@
           >
         </li>
         <li data-destination>
+          <a href="https://ldraw.loftwah.com/"
+            ><img
+              src="/brand/apps/ldraw-tile-c9c2339a1296-d2e0dc4b-r2-96.webp"
+              width="40"
+              height="40"
+              alt=""
+            /><span>LDraw<small>Editable diagrams</small></span></a
+          >
+        </li>
+        <li data-destination>
           <a href="https://composer.loftwah.com/ready"
             >Get Ready<small>Composer task</small></a
           >
@@ -153,51 +163,61 @@
     </dialog>
     <main id="main">
       <section class="intro">
-        <h1>Check how your site shows up.</h1>
+        <h1>Check your <span>share preview.</span></h1>
         <p>
-          Inspect its identity, search metadata and share images. Keep a dated
-          report for your agent.
+          Inspect a public HTTPS page and compare its share image with your original.
+        </p>
+        <p id="device-note">
+          Save the report as Markdown or JSON.
         </p>
       </section>
       <form id="inspect">
-        <label for="url">Public page URL</label>
+        <div class="address-tools">
+          <label for="url">Public page URL</label>
+          <button type="button" class="secondary" id="solid-entry" aria-pressed="false">
+            <span class="material-check" aria-hidden="true"></span>Solid controls
+          </button>
+        </div>
         <div class="input-row">
           <input
             id="url"
             type="url"
+            inputmode="url" enterkeyhint="go" spellcheck="false" autocapitalize="none"
             required
-            value="https://composer.loftwah.com/"
-            aria-describedby="supported"
+            placeholder="https://example.com/"
+            aria-describedby="device-note handoff-note supported"
           /><button id="submit">Inspect page</button>
         </div>
+        <p id="handoff-note" class="small" hidden>Inspect this page to compare it with the image supplied by the share link.</p>
         <label class="discovery-option"
-          ><input id="discovery" type="checkbox" /> Also inspect robots.txt and
-          one sitemap
+          ><input id="discovery" type="checkbox" /> <span>Check robots.txt and one sitemap</span>
           <span class="small"
-            >Optional · two bounded document requests</span
+            >Optional · up to two extra documents</span
           ></label
         >
         <button id="cancel" type="button" class="secondary" hidden>
           Cancel inspection
         </button>
         <details id="supported">
-          <summary>Supported sites and inspection limits</summary>
+          <summary>Public sites and inspection limits</summary>
           <p>
-            This deployment checks Composer, Here / there, Linkarooie, Hello
-            World, Carry / forward and Link Check. A fork can configure its own
-            reviewed public hosts. It reads public HTML and bounded image files
-            without executing scripts.
+            Inspect public HTTPS websites, including images hosted on another public domain.
+            Private addresses, credentials and administrative URLs are blocked.
+            Pages that require sign-in, block automated requests or depend entirely
+            on JavaScript may be unavailable. Reads have size, time and rate limits;
+            this tool does not execute page scripts or crawl your site.
           </p>
         </details>
       </form>
       <p id="status" role="status" aria-live="polite"></p>
       <section id="empty" class="empty">
         <div>
-          <h2>A link is more than its URL.</h2>
-          <p>
-            See the page title, favicon and share image together. Find missing
-            or conflicting metadata before you send the link.
-          </p>
+          <div class="example-check">
+            <h2>Try a live example</h2>
+            <p class="small">Which picture appears when you share the <a href="https://woodhouse.loftwah.com/share/">Woodhouse gallery</a>? Check its tags against the original card.</p>
+            <a class="composer-review-link" id="woodhouse-example" target="_blank" rel="noopener noreferrer" href="/#preview?page=https%3A%2F%2Fwoodhouse.loftwah.com%2Fshare%2F&amp;image=https%3A%2F%2Fwoodhouse.loftwah.com%2Fcampaign%2F20261114-composer-studio%2Fcomposer-media-studio.png">Open example in a new tab</a>
+            <p class="small">Choose Inspect page to fetch the current result.</p>
+          </div>
           <ul>
             <li>Site icons and browser theme colour</li>
             <li>Open Graph, X and compact previews</li>
@@ -207,6 +227,41 @@
             The preview uses the fetched tags. Search indexing and platform
             acceptance need separate checks.
           </p>
+          <a class="composer-review-link" href="https://composer.loftwah.com/review">Review a report in Composer</a>
+          <details class="motion-study">
+            <summary>See an illustration of icon inspection</summary>
+            <p>
+              Small details can disappear as an icon shrinks. This silent
+              AI-animated illustration is not a scan result.
+            </p>
+            <video
+              controls
+              playsinline
+              preload="none"
+              width="768"
+              height="960"
+              poster="/brand/icon-inspection-motion-poster.webp"
+              aria-label="Illustration of a technician inspecting an icon at smaller sizes"
+            >
+              <source
+                src="/brand/icon-inspection-motion.mp4"
+                type="video/mp4"
+              />
+              Your browser cannot play this film.
+              <a href="https://media.loftwah.com/p/gkjDvBg5eqMO6BBz"
+                >View it in Media Studio</a
+              >.
+            </video>
+            <p class="small">
+              Made in Media Studio from
+              <a href="https://woodhouse.loftwah.com/api/v1/assets/new-108"
+                >Woodhouse’s original illustration</a
+              >.
+              <a href="https://media.loftwah.com/p/gkjDvBg5eqMO6BBz"
+                >View the original film</a
+              >.
+            </p>
+          </details>
         </div>
         <figure>
           <img
@@ -227,18 +282,51 @@
         </figure>
       </section>
       <div id="report" hidden>
+        <details id="address-trail">
+          <summary>Checked address</summary>
+          <ol aria-label="Inspected page addresses"></ol>
+          <p class="small"></p>
+        </details>
+        <section id="card-verdict" hidden aria-labelledby="verdict-heading">
+          <div><h2 id="verdict-heading">Share image comparison</h2>
+          <p id="verdict-url"></p><p id="verdict-bytes"></p></div>
+          <button type="button" class="secondary" id="jump-comparison">Review image details</button>
+        </section>
         <div class="report-heading">
           <div>
-            <h2 id="report-title">Inspection</h2>
+            <h2 id="report-title" tabindex="-1" aria-describedby="summary-count">Inspection</h2>
             <p id="checked" class="small"></p>
+            <p id="summary-count" class="summary-count"></p>
+            <nav class="report-links" aria-label="Inspection shortcuts">
+              <a href="#preview-heading">Share preview</a>
+              <a href="#checks-title">Page checks</a>
+              <a href="#url">Edit URL</a>
+            </nav>
           </div>
-          <div class="report-actions">
+          <div class="report-actions" role="group" aria-label="Report actions">
             <button id="copy" class="secondary">Copy agent review</button
             ><button id="markdown" class="secondary">
               Save readable report</button
             ><button id="export" class="secondary">Export JSON</button>
+            <a class="composer-review-link" href="https://composer.loftwah.com/review">Review a report in Composer</a>
+            <button id="solid-controls" class="secondary" type="button" aria-label="Solid controls" aria-pressed="false">
+              <span class="material-check" aria-hidden="true"></span>Solid
+            </button>
           </div>
         </div>
+        <div class="small" id="copy-status" role="status"></div>
+        <details id="snapshot">
+          <summary>Compare a saved report</summary>
+          <p class="small">Choose a full JSON export for this page. See where page and image redirects changed, even if the final address stayed the same. Compare titles, tags, image files and checks on this device. The file stays separate from your current report.</p>
+          <label for="snapshot-file">Saved Link Check report</label>
+          <input id="snapshot-file" type="file" accept=".json,application/json"/>
+          <p id="snapshot-status" role="status"></p>
+          <div class="snapshot-actions">
+            <button id="snapshot-save" type="button" hidden>Save comparison</button>
+            <button id="snapshot-clear" type="button" class="secondary" hidden>Clear comparison</button>
+          </div>
+          <div id="snapshot-result"></div>
+        </details>
         <div class="workbench">
           <section class="identity">
             <h2>Site identity</h2>
@@ -258,12 +346,11 @@
             <p id="site-description"></p>
             <dl id="site-details"></dl>
             <div id="icon-evidence" class="icon-evidence"></div>
-            <p id="summary-count" class="summary-count"></p>
             <a href="#page-checks">Review page checks</a>
           </section>
           <section class="preview-workspace">
             <div class="preview-heading">
-              <h2>Share preview</h2>
+              <h2 id="preview-heading" tabindex="-1">Share preview</h2>
               <label for="platform"
                 >Preview shape<select id="platform">
                   <option value="og">Open Graph / LinkedIn</option>
@@ -282,15 +369,43 @@
               </div>
             </div>
             <p id="image-dimensions" class="image-dimensions"></p>
+            <div id="image-gap" hidden>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M2 22 22 2"/></svg>
+              <strong>No verified image for this preview</strong>
+            </div>
             <p id="image-proof" class="small"></p>
             <p class="small">
               Approximate layout. Platform caching and actual unfurls are not
               verified here.
             </p>
+            <button type="submit" form="inspect" id="recheck" class="secondary" aria-describedby="recheck-help image-changes">Recheck this page</button>
+            <p id="recheck-help" class="small">Compare the image URLs and bytes with the last check in this tab.</p>
+            <div id="image-changes" role="status" hidden></div>
+            <details id="expected-image-details" class="expected-preview">
+              <summary>Compare with an expected image</summary>
+              <label for="expected-image">Expected image URL</label>
+              <input id="expected-image" type="url" maxlength="2048" autocomplete="off"
+                aria-describedby="expected-image-help expected-image-status" />
+              <p id="expected-image-help" class="small">Paste the address you meant to publish. Link Check compares it here without requesting it.</p>
+              <p id="expected-image-status" role="status"></p>
+              <ul id="expected-image-results" class="small" hidden></ul>
+              <label for="original-image">Compare your original file</label>
+              <p id="original-help" class="small">Choose an image up to 16 MiB. It stays on this device. JSON and Markdown include its fingerprint and results.</p>
+              <input id="original-image" type="file" accept="image/*" aria-describedby="original-help original-status" />
+              <p id="original-status" role="status" class="small"></p>
+              <p id="expected-image-sha256-status" role="status"></p>
+              <label for="expected-image-sha256">Expected image SHA-256</label>
+              <input id="expected-image-sha256" type="text" maxlength="128" autocomplete="off"
+                autocapitalize="none" spellcheck="false" aria-describedby="expected-image-sha256-help expected-image-sha256-status" />
+              <p id="expected-image-sha256-help" class="small">You can also paste a fingerprint here. Recompressing an image changes its bytes. Social networks may still show a cached copy.</p>
+              <label class="review-option"><input type="checkbox" id="include-comparison" autocomplete="off" />
+                Include the expected URL, fingerprints and recheck results in the agent review
+              </label>
+            </details>
           </section>
         </div>
         <section id="page-checks" class="page-checks">
-          <h2>Page checks</h2>
+          <h2 id="checks-title" tabindex="-1">Page checks</h2>
           <p>
             Fixes come first. Open an explanation when you want the reason, a
             next step or the official reference. Optional metadata is a review,
@@ -344,7 +459,8 @@
           </details>
           <details id="agent-review-details">
             <summary>Agent review text</summary>
-            <pre id="agent-review"></pre>
+            <div class="small" id="copy-help" role="status"></div>
+            <pre id="agent-review" tabindex="-1" aria-describedby="copy-help"></pre>
           </details>
         </section>
         <details class="guidance">
@@ -457,10 +573,7 @@
       <footer><div class="public-page-share" data-page-share hidden><button type="button" class="secondary" data-page-native hidden>Share page</button><button type="button" class="secondary" data-page-copy hidden>Copy page link</button><p role="status" aria-live="polite" data-share-status></p><label data-share-fallback hidden>Published page URL<input readonly aria-label="Published page URL"></label></div>
         <p>
           Independent mini-app · MIT ·
-          <a href="/manifest.json">App contract</a> ·
-          <a href="https://composer.loftwah.com/review"
-            >Review a report in Composer</a
-          >
+          <a href="/manifest.json">App contract</a>
         </p>
         <p>
           Reports stay in your browser. No accounts, model calls or server

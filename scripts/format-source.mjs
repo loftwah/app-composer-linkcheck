@@ -9,7 +9,20 @@ const files = [
   ...readdirSync(resolve(root, "src/browser"), { recursive: true })
     .filter((file) => /\.(ts|mts)$/.test(file))
     .map((file) => "src/browser/" + file),
+  "src/batch.ts",
+  "src/public-network.ts",
+  "src/target.ts",
+  "tests/public-network.test.mjs",
+  "tests/public-worker-runtime.test.mjs",
   "scripts/deploy.mjs",
+  "scripts/verify-output.mjs",
+  "cloudflare.config.ts",
+  "wrangler.config.ts",
+  "tests/self-inspection.test.mjs",
+  "scripts/effect-demo-fixtures.mjs",
+  "tests/batch.test.mjs",
+  "tests/effect-runtime.test.mjs",
+  "tests/effect-demo.test.mjs",
   "scripts/browser-assets.mjs",
   "tests/deploy-source.test.mjs",
   "tests/render-report.test.mjs",
@@ -20,6 +33,11 @@ const files = [
   "tsconfig.publisher.json",
   "tsconfig.browser.json",
   "package.json",
+  // The reviewed release-timing/v1 copies stay byte-identical to the canonical
+  // contract, so .prettierignore keeps them out of this explicit list:
+  //   scripts/lib/release-timing.mjs
+  //   scripts/release-watchdog.mjs
+  //   tests/release-timing.test.mjs
 ];
 let failed = false;
 for (const file of files) {

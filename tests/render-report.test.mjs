@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectionReport } from "../public/inspection-report.js";
+import { inspectionReport, reportRoute } from "../public/inspection-report.js";
 import { validatedReport } from "../public/navigation-draft.js";
 import { reportJSON } from "../public/report-format.js";
 const fixture = () => ({
@@ -73,4 +73,24 @@ test("renderer refuses malformed native control/image/source shapes before they 
     { textLengths: { title: "not-a-number" } },
   ])
     assert.throws(() => inspectionReport({ ...fixture(), ...patch }));
+});
+
+test("report address trail follows the original page through a verified redirect sequence", () => {
+  const { url } = fixture(),
+    requestedUrl = url + "first",
+    middle = url + "other";
+  const data = { ...fixture(), requestedUrl, redirects: [middle, url] };
+  assert.deepEqual(reportRoute(data), [requestedUrl, middle, url]);
+  for (const redirects of [
+    [middle],
+    ["https://visitor:secret@example.test", url],
+    [null, url],
+    [middle + "?key=fixture-hidden", url],
+    [middle, middle, middle, url],
+  ])
+    assert.deepEqual(reportRoute({ ...data, redirects }), [url]);
+  assert.deepEqual(reportRoute({ ...data, requestedUrl: "file:///etc" }), [
+    url,
+  ]);
+  assert.deepEqual(reportRoute(fixture()), [url]);
 });

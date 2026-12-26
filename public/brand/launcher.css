@@ -2,10 +2,46 @@
  * Each independent app commits its own copy. See docs/source-maintenance.md.
  * Only results scroll. Branding, search and exit stay within the visual viewport.
  */
+/* composer.palette/1 — #214 semantic roles for locally copied Composer chrome.
+ * Copy through ui:assets; no host palette or owner theme is overwritten here.
+ * Primary fills always use dark ink; text has its own light-theme variant.
+ */
+:root {
+  --composer-brand: #fc5b05;
+  --composer-action: #fc5b05;
+  --composer-action-hover: #ff7a33;
+  --composer-action-pressed: #e85404;
+  --composer-on-action: #17181b;
+  --composer-accent: #fc5b05;
+  --composer-accent-hover: #ff7a33;
+  --composer-focus: #fc5b05;
+  --composer-selected: #3b2b21;
+}
+:root[data-theme="light"] {
+  --composer-accent: #c74400;
+  --composer-accent-hover: #a63a00;
+  /* The darker role clears 3:1 on elevated white or violet app surfaces too. */
+  --composer-focus: #c74400;
+  --composer-selected: #fff0e5;
+}
+/* The return link belongs to Composer even inside a separately branded app. */
+header .composer-return:hover span { color: var(--composer-accent-hover); }
+header .composer-return:focus-visible {
+  outline: 3px solid var(--composer-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 [hidden] { display: none !important; }
 html { scrollbar-gutter: stable; }
 html.launcher-open { overflow: hidden; scroll-behavior: auto; }
 .app-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.app-launcher .apps-fallback {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
 :is(.app-tools, .app-launcher) [data-open-apps] {
   display: inline-flex;
   align-items: center;
@@ -28,7 +64,7 @@ html.launcher-open { overflow: hidden; scroll-behavior: auto; }
 }
 #app-navigation {
   --menu-paper: #1c1e22;
-  --menu-ink: #f4f0e7;
+  --menu-ink: #f4f4f4;
   --menu-secondary: #b6b7be;
   --menu-field: #25272d;
   --menu-rule: #676b75;
@@ -53,16 +89,17 @@ html.launcher-open { overflow: hidden; scroll-behavior: auto; }
   font: 500 16px/1.4 Space, system-ui, sans-serif;
 }
 :root[data-theme="light"] #app-navigation {
-  --menu-paper: #f4f0e7;
+  --menu-paper: #fff;
   --menu-ink: #25272d;
   --menu-secondary: #5b5e64;
-  --menu-field: #fffefa;
-  --menu-rule: #817c73;
+  --menu-field: #f2f2f2;
+  --menu-rule: #777;
   --menu-selected: #edddd0;
   --menu-signal: #c74400;
 }
 #app-navigation[open], #app-navigation:has(.launcher-all)[open] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   height: var(--launcher-height, calc(100dvh - 24px));
   overflow: hidden;
@@ -155,11 +192,55 @@ html.launcher-open { overflow: hidden; scroll-behavior: auto; }
 }
 #app-navigation li { margin: 0; }
 #app-navigation .launcher-section {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--menu-secondary);
   padding: 14px 10px 6px;
 }
+#app-navigation .launcher-section h3 {
+  margin: 0;
+  font: 600 12px/1.4 Space, system-ui, sans-serif;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--menu-secondary);
+}
+#app-navigation li[data-recent-kind="project"] > a { background: var(--menu-field); }
+#app-navigation .launcher-recents-note {
+  margin: 0;
+  padding: 4px 10px 8px;
+  color: var(--menu-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#app-navigation .launcher-more { margin: 8px 0 0; }
+#app-navigation .launcher-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 10px;
+  list-style: none;
+  cursor: pointer;
+  border-top: 1px solid var(--menu-rule);
+  color: var(--menu-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+#app-navigation .launcher-more summary::-webkit-details-marker { display: none; }
+#app-navigation .launcher-more summary::after {
+  content: "Show";
+  color: var(--menu-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+#app-navigation .launcher-more details[open] summary::after { content: "Hide"; }
+#app-navigation .launcher-more summary:focus-visible { outline: 2px solid var(--menu-signal); outline-offset: -2px; }
+#app-navigation .launcher-more ul {
+  margin: 0;
+  padding: 0 3px;
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+#app-navigation .launcher-more details { display: block; }
 #app-navigation li a {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) 20px;
@@ -267,4 +348,102 @@ html:root :is(input, textarea, select) { font-size: max(16px, 1rem); }
     from { opacity: .7; clip-path: inset(0 0 16px round 14px); transform: translateY(-8px); }
     to { opacity: 1; clip-path: inset(0 round 14px); transform: none; }
   }
+}
+
+/* Maestro's searchable catalogue. Older embedded shells keep their own layout. */
+#app-navigation[data-app-names] {
+  width: min(740px, var(--launcher-width, calc(100vw - 24px)));
+  border: 0;
+  --menu-field: color-mix(in srgb, var(--menu-ink) 8%, transparent);
+  --menu-selected: color-mix(in srgb, var(--menu-signal) 16%, transparent);
+}
+#app-navigation[data-app-names] h2,
+#app-navigation[data-empty="false"] .launcher-feedback [role="status"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#app-navigation[data-app-names] .launcher-brand img { width: 32px; height: 32px; }
+#app-navigation .launcher-query { position: relative; margin-top: 10px; }
+#app-navigation .launcher-query svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; }
+#app-navigation .launcher-query input { margin: 0; padding-left: 46px; }
+#app-navigation .launcher-filters { display: flex; gap: 4px; margin-top: 10px; }
+#app-navigation .launcher-feedback button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-size: 14px;
+  color: var(--menu-ink);
+  background: transparent;
+  border: none;
+  border-radius: 14px;
+  box-shadow: none;
+  cursor: pointer;
+}
+#app-navigation .launcher-feedback button:hover { background: var(--menu-field); }
+#app-navigation .launcher-feedback button[aria-pressed="true"] {
+  background: var(--composer-action);
+  color: var(--composer-on-action);
+}
+#app-navigation [data-scope]::after { content: attr(data-count); font-size: 12px; font-variant-numeric: tabular-nums; }
+#app-navigation[data-empty="true"] .launcher-feedback { text-align: center; }
+#app-navigation[data-empty="true"] .launcher-feedback [role="status"] { font-size: 16px; margin-top: 32px; }
+#app-navigation .launcher-feedback [data-reset-search] { color: var(--menu-signal); text-decoration: underline; }
+#app-navigation[data-app-names] .launcher-footer,
+#app-navigation[data-app-names] .launcher-all { border: none; }
+#app-navigation[data-app-names] li a { border-radius: 14px; }
+#app-navigation[data-app-names] .task-icon { color: var(--menu-signal); border-radius: 12px; }
+#app-navigation[data-app-names] .launcher-section h3 { font-size: 13px; }
+#app-navigation[data-app-names] .launcher-device { font-size: 12px; }
+#app-navigation .launcher-support { display: none; }
+#app-navigation[data-scope="apps"]:not([data-compact]):has(.launcher-support) :is([data-unverified],.launcher-keys) { display: none; }
+#app-navigation[data-scope="apps"]:not([data-compact]) .launcher-support { display: block; margin: 0 auto 0 0; font-size: 12px; }
+#app-navigation .launcher-project small { display: -webkit-box; }
+@media (min-width: 730px) {
+  #app-navigation[data-app-names] > ul {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-content: start;
+    gap: 4px 12px;
+  }
+  #app-navigation[data-app-names][data-browsing] > ul { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #app-navigation[data-app-names][data-browsing] > ul > li[data-destination]:not([data-recent-kind]) > a {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    align-content: start;
+    gap: 8px;
+  }
+  #app-navigation[data-app-names][data-browsing] > ul > li[data-destination]:not([data-recent-kind]) > a > span:not(.task-icon) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  #app-navigation[data-app-names] > ul > li:not([data-destination]) { grid-column: 1 / -1; }
+  #app-navigation[data-app-names] > ul > li > a { height: 100%; }
+}
+@media (max-width: 520px) {
+  #app-navigation .launcher-feedback button { padding-inline: 9px; gap: 5px; flex: auto; }
+  #app-navigation[data-app-names] li a { padding: 10px 5px; gap: 8px; }
+  #app-navigation[data-app-names] .launcher-keys { display: none; }
+  #app-navigation[data-app-names] .launcher-footer { justify-content: end; }
+}
+#app-navigation[data-compact][data-app-names] {
+  grid-template-columns: minmax(0,1fr) 44px;
+  grid-template-rows: auto auto minmax(0,1fr);
+  padding-block: 8px;
+  column-gap: 6px;
+}
+#app-navigation[data-compact] .dialog-heading { grid-column: 2; grid-row: 1; }
+#app-navigation[data-compact] .launcher-query { grid-column: 1; grid-row: 1; margin: 0; }
+#app-navigation[data-compact] :is(.launcher-feedback,ul) { grid-column: 1 / -1; }
+#app-navigation[data-compact] :is(.launcher-filters,.launcher-feedback [role="status"]) { margin-top: 2px; }
+#app-navigation[data-compact][data-app-names] :is(.launcher-identity,.launcher-footer) { display: none; }
+@media (forced-colors: active) {
+  #app-navigation .launcher-feedback button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
 }

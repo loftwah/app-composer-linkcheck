@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { boundedFetch, target, inspect } from "../src/inspection.ts";
 const signal = () => new AbortController().signal;
@@ -131,7 +132,9 @@ test("actual bytes determine dimensions; different X and OG assets remain separa
   );
   assert.equal(report.images[0].width, 1);
   assert.equal(report.images[0].status, "verified");
+  assert.equal(report.images[0].sha256, createHash("sha256").update(png).digest("hex"));
   assert.equal(report.images[1].status, "failed");
+  assert.equal(report.images[1].sha256, undefined);
   assert.equal(urls.length, 3);
   assert.equal(report.limits.platformUnfurl, "not-verified");
 });
@@ -150,8 +153,34 @@ test("effect returns typed network failure without provider bodies", async () =>
   assert.doesNotMatch(result.message, /secret/);
 });
 
- test("only the bounded public share revision query is accepted",async()=>{
-  const accepted="https://composer.loftwah.com/showcase/?share=abcdef0123456789";assert.equal(target(accepted).href,accepted);
-  for(const query of ["?share=secret","?share=abcdef0123456789&token=secret","?share=abcdef0123456789&share=abcdef0123456789","?share=abcdef0123456789abcdef","?share=%61bcdef0123456789"])assert.throws(()=>target("https://composer.loftwah.com/"+query));
+test("public page and CDN queries are accepted while credential queries remain denied",()=>{
+  for(const url of ["https://composer.loftwah.com/showcase/?share=abcdef0123456789","https://example.com/?lang=en","https://cdn.example.com/share.png?w=1200&format=webp"])assert.equal(target(url).href,url);
+  for(const query of ["?token=secret","?share=abcdef0123456789&token=secret","?key=secret"])assert.throws(()=>target("https://composer.loftwah.com/"+query));
   assert.throws(()=>target("https://composer.loftwah.com/api/private?share=abcdef0123456789"));
- });
+});
+
+test("share images, site identity and optional discovery overlap without repeating verified images", async () => {
+  const calls = [];
+  let active = 0, peak = 0;
+  const fetcher = async (url) => {
+    calls.push(new URL(url).pathname);
+    peak = Math.max(peak, ++active);
+    await new Promise((resolve) => setImmediate(resolve));
+    active--;
+    if (url.endsWith("/")) return new Response(
+      '<html><head><link rel="icon" href="/icon.png"><meta property="og:image" content="https://composer.loftwah.com/share.png"></head></html>',
+      { headers: { "content-type": "text/html" } },
+    );
+    if (url.endsWith(".png")) return new Response(
+      Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9f8AAAAASUVORK5CYII=", "base64"),
+      { headers: { "content-type": "image/png" } },
+    );
+    return new Response("", { headers: { "content-type": "text/plain" } });
+  };
+  const report = await Effect.runPromise(
+    inspect("https://composer.loftwah.com/", fetcher, { discovery: true }),
+  );
+  assert.equal(peak, 3);
+  assert.deepEqual(calls.sort(), ["/", "/icon.png", "/robots.txt", "/share.png", "/sitemap.xml"]);
+  assert.deepEqual(report.images.map(i => i.status), ["verified", "verified"]);
+});

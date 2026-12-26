@@ -1,5 +1,6 @@
 // Generated from checked TypeScript; edit src/browser or src/publisher.mts. MIT.
 import { inspectionReport, } from "./inspection-report.js";
+import { publicUrl } from "./public-url.js";
 const property = "composerLinkcheckDraft";
 const record = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const text = (value, max = 8192) => typeof value === "string" && value.length <= max;
@@ -23,6 +24,12 @@ function draftText(value) {
         const parsed = new URL(value);
         if (parsed.username || parsed.password)
             return null;
+        try {
+            return publicUrl(value).href;
+        }
+        catch {
+            return null;
+        }
     }
     catch {
         /* Partial draft. */
@@ -143,8 +150,11 @@ export function rememberReport(report) {
     const stored = update({ report: safe, pending: false });
     return safe !== null && stored;
 }
+// A pending or refused replacement must not discard the last good report.
+// Keeping it in the tab entry lets an interrupted or failed attempt still
+// restore the earlier, truthfully dated inspection and its export.
 export function rememberPending(pending) {
-    update({ report: null, pending });
+    update({ pending });
 }
 export function restoredInspection() {
     const saved = entry();

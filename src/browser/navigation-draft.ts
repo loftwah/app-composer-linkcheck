@@ -2,6 +2,7 @@ import {
   inspectionReport,
   type InspectionReport,
 } from "./inspection-report.js";
+import { publicUrl } from "./public-url.js";
 // MIT. Tab-history recovery for public inspection data. No HTML snapshots,
 // credentials, persistent browser storage, network retries or background work.
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -27,6 +28,11 @@ function draftText(value: unknown): string | null {
   try {
     const parsed = new URL(value);
     if (parsed.username || parsed.password) return null;
+    try {
+      return publicUrl(value).href;
+    } catch {
+      return null;
+    }
   } catch {
     /* Partial draft. */
   }
@@ -173,8 +179,11 @@ export function rememberReport(report: unknown): boolean {
   const stored = update({ report: safe, pending: false });
   return safe !== null && stored;
 }
+// A pending or refused replacement must not discard the last good report.
+// Keeping it in the tab entry lets an interrupted or failed attempt still
+// restore the earlier, truthfully dated inspection and its export.
 export function rememberPending(pending: boolean) {
-  update({ report: null, pending });
+  update({ pending });
 }
 export function restoredInspection(): {
   report: InspectionReport | null;

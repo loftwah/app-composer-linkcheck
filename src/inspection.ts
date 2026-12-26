@@ -1,4 +1,7 @@
-import { Data, Effect } from "effect";
+import { Data, Effect, type Duration } from "effect";
+import { InvalidTarget, target } from "./target.ts";
+import { publicFetcher } from "./public-network.ts";
+export { InvalidTarget, target } from "./target.ts";
 import { Parser } from "htmlparser2";
 import { imageSize } from "image-size";
 import { explain, discoveryChecks, imageFindings } from "./diagnostics.ts";
@@ -11,12 +14,19 @@ export const hosts = [
   "ready.loftwah.com",
   "ai.loftwah.com",
   "share.loftwah.com",
+  "bubbles.loftwah.com",
+  "fm.loftwah.com",
 ];
-export class InvalidTarget extends Data.TaggedError("InvalidTarget")<{
-  message: string;
-}> {}
+// One whole-inspection budget, covering the page and every dependent asset it
+// declares. Batch attempts apply the same value, so an inspector implementation
+// without its own timeout cannot hang a run.
+export const INSPECTION_TIMEOUT: Duration.Input = "12 seconds";
 export class FetchFailed extends Data.TaggedError("FetchFailed")<{
   message: string;
+  // A re-read is safe only when the origin may answer differently: transport
+  // errors, timeouts, 429 and 5xx. A 404 or a disallowed redirect will not
+  // improve by asking again, so callers must not turn this into blind retries.
+  retryable: boolean;
 }> {}
 export class TooLarge extends Data.TaggedError("TooLarge")<{
   message: string;
@@ -24,50 +34,52 @@ export class TooLarge extends Data.TaggedError("TooLarge")<{
 export class InvalidContent extends Data.TaggedError("InvalidContent")<{
   message: string;
 }> {}
+// An unexpected inspection failure is not a page finding and must not be
+// retried as if the origin might answer differently. Provider text is never
+// echoed; the operator gets a bounded, non-retryable result instead.
+export class UnreadableInspection extends Data.TaggedError(
+  "UnreadableInspection",
+)<{
+  message: string;
+}> {}
 export type InspectionError =
-  InvalidTarget | FetchFailed | TooLarge | InvalidContent;
-export function target(input: string) {
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    throw new InvalidTarget({ message: "Enter a complete HTTPS URL." });
-  }
-  if (
-    input.length > 2048 ||
-    url.protocol !== "https:" ||
-    url.port ||
-    url.username ||
-    url.password ||
-    (url.search && !/^\?share=[a-f0-9]{16}$/.test(url.search)) ||
-    url.hash ||
-    !hosts.includes(url.hostname) ||
-    /[\u0000-\u0020\\%]/.test(input) ||
-    /\/(?:_emdash|api|admin|studio|owner|private)(?:\/|$)/i.test(url.pathname)
-  )
-    throw new InvalidTarget({
-      message:
-        "Use a public page on a supported hostname, without credentials, private paths or unrelated query strings.",
-    });
-  return url;
-}
+  InvalidTarget | FetchFailed | TooLarge | InvalidContent | UnreadableInspection;
 export async function boundedFetch(
   input: string,
   limit: number,
   signal: AbortSignal,
-  fetcher: typeof fetch = fetch,
+  fetcher: typeof fetch = publicFetcher(),
 ) {
   let url = target(input);
   const redirects: string[] = [];
   for (let hop = 0; hop < 4; hop++) {
-    const response = await fetcher(url.href, {
-      redirect: "manual",
-      signal,
-      headers: {
-        "User-Agent": "AppComposer-LinkCheck/1.0",
-        Accept: "text/html,image/png,image/jpeg,image/webp,image/gif",
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetcher(url.href, {
+        redirect: "manual",
+        signal,
+        headers: {
+          "User-Agent": "AppComposer-LinkCheck/1.0",
+          Accept: "text/html,image/png,image/jpeg,image/webp,image/gif",
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof InvalidTarget ||
+        error instanceof FetchFailed ||
+        error instanceof TooLarge ||
+        error instanceof InvalidContent ||
+        error instanceof UnreadableInspection
+      )
+        throw error;
+      // A transport rejection is a read failure the operator can retry. The
+      // provider's text is never echoed.
+      throw new FetchFailed({
+        message:
+          "The origin did not answer public requests. Check that the hostname is publicly resolvable, then inspect again.",
+        retryable: true,
+      });
+    }
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       await response.body?.cancel();
       const next = response.headers.get("location");
@@ -75,6 +87,7 @@ export async function boundedFetch(
         throw new FetchFailed({
           message:
             "The redirect chain did not reach a public response within three redirects. Inspect the final public address directly.",
+          retryable: false,
         });
       url = target(new URL(next, url).href);
       redirects.push(url.href);
@@ -92,6 +105,7 @@ export async function boundedFetch(
             : response.status === 429 || response.status >= 500
               ? "That is usually temporary: wait a moment and inspect again."
               : "Check the public address and inspect again."),
+        retryable: response.status === 429 || response.status >= 500,
       });
     }
     if (Number(response.headers.get("content-length")) > limit) {
@@ -123,6 +137,13 @@ export async function boundedFetch(
         }
         chunks.push(value);
       }
+    } catch (error) {
+      if (error instanceof TooLarge) throw error;
+      throw new FetchFailed({
+        message:
+          "The response stream ended before the page could be read. Check that the origin answers public requests, then inspect again.",
+        retryable: true,
+      });
     } finally {
       reader.releaseLock();
     }
@@ -145,6 +166,7 @@ export async function boundedFetch(
   throw new FetchFailed({
     message:
       "Unable to reach the target. Check that the hostname is publicly resolvable, then inspect again.",
+    retryable: true,
   });
 }
 export type Finding = {
@@ -158,6 +180,7 @@ export type Finding = {
   source?: string;
 };
 type ImageReport = {
+  sha256?: string;
   kind: string;
   declared?: string;
   url?: string;
@@ -514,7 +537,7 @@ export async function identityAssets(
   meta: ReturnType<typeof metadata>,
   pageUrl: string,
   signal: AbortSignal,
-  fetcher: typeof fetch = fetch,
+  fetcher: typeof fetch = publicFetcher(),
 ) {
   const findings: Finding[] = [];
   const icons: ImageReport[] = [];
@@ -701,12 +724,12 @@ export async function identityAssets(
 }
 export function inspect(
   input: string,
-  fetcher: typeof fetch = fetch,
-  options: { discovery?: boolean } = {},
+  fetcher: typeof fetch = publicFetcher(),
+  options: { discovery?: boolean; timeout?: Duration.Input } = {},
 ) {
   return Effect.tryPromise({
     try: async (signal) => {
-      const page = await boundedFetch(input, 512 * 1024, signal, fetcher);
+      const page = await boundedFetch(input, 1024 * 1024, signal, fetcher);
       if (page.type !== "text/html")
         throw new InvalidContent({
           message:
@@ -717,106 +740,118 @@ export function inspect(
         page.url,
         page.robots,
       );
-      const images: ImageReport[] = [];
-      const candidates = [
-        {
-          kind: "Open Graph",
-          url: meta.imageDeclarations[0]?.url,
-        },
-        {
-          kind: "X / Twitter",
-          url:
-            meta.tags["twitter:image"]?.[0] || meta.imageDeclarations[0]?.url,
-        },
-      ];
-      for (const candidate of candidates) {
-        if (!candidate.url) {
-          images.push({
-            ...candidate,
-            status: "missing",
-            message: "No image declared.",
-          });
-          continue;
-        }
-        // Image failure is a report finding, never a false successful inspection.
-        try {
-          if (!candidate.url.startsWith("https://"))
-            throw new InvalidTarget({
-              message: "Use an absolute HTTPS image URL.",
+      // Each lane stays sequential so duplicate verified images are reused and
+      // robots.txt can select the sitemap. All share the same deadline and host budget.
+      const checkImages = async () => {
+        const images: ImageReport[] = [];
+        const candidates = [
+          {
+            kind: "Open Graph",
+            url: meta.imageDeclarations[0]?.url,
+          },
+          {
+            kind: "X / Twitter",
+            url:
+              meta.tags["twitter:image"]?.[0] || meta.imageDeclarations[0]?.url,
+          },
+        ];
+        for (const candidate of candidates) {
+          if (!candidate.url) {
+            images.push({
+              ...candidate,
+              status: "missing",
+              message: "No image declared.",
             });
-          const previous = images.find(
-            (i) => i.declared === candidate.url && i.status === "verified",
-          );
-          if (previous) {
-            images.push({ ...previous, kind: candidate.kind });
             continue;
           }
-          const image = await boundedFetch(
-            candidate.url,
-            5 * 1024 * 1024,
-            signal,
-            fetcher,
-          );
-          if (
-            !["image/png", "image/jpeg", "image/gif", "image/webp"].includes(
-              image.type,
+          // Image failure is a report finding, never a false successful inspection.
+          try {
+            if (!candidate.url.startsWith("https://"))
+              throw new InvalidTarget({
+                message: "Use an absolute HTTPS image URL.",
+              });
+            const previous = images.find(
+              (i) => i.declared === candidate.url && i.status === "verified",
+            );
+            if (previous) {
+              images.push({ ...previous, kind: candidate.kind });
+              continue;
+            }
+            const image = await boundedFetch(
+              candidate.url,
+              5 * 1024 * 1024,
+              signal,
+              fetcher,
+            );
+            if (
+              !["image/png", "image/jpeg", "image/gif", "image/webp"].includes(
+                image.type,
+              )
             )
-          )
-            throw new InvalidContent({
+              throw new InvalidContent({
+                message:
+                  "Use a PNG, JPEG, GIF or WebP image. SVG/HTML images are not accepted by this checker.",
+              });
+            const dimensions = imageSize(image.bytes);
+            if (
+              !dimensions.width ||
+              !dimensions.height ||
+              dimensions.width > 10000 ||
+              dimensions.height > 10000 || dimensions.width * dimensions.height > 16_000_000
+            )
+              throw new InvalidContent({
+                message: "Unsupported or excessive image dimensions.",
+              });
+            const types: Record<string, string> = {
+              png: "image/png",
+              jpg: "image/jpeg",
+              gif: "image/gif",
+              webp: "image/webp",
+            };
+            if (types[dimensions.type || ""] !== image.type)
+              throw new InvalidContent({
+                message: "Image bytes do not match the declared media type.",
+              });
+            images.push({
+              kind: candidate.kind,
+              declared: candidate.url,
+              url: image.url,
+              status: "verified",
+              width: dimensions.width,
+              height: dimensions.height,
+              bytes: image.bytes.length,
+              type: image.type,
+              redirects: image.redirects,
+              sha256: Array.from(
+                new Uint8Array(await crypto.subtle.digest("SHA-256", image.bytes)),
+                (byte) => byte.toString(16).padStart(2, "0"),
+              ).join(""),
+              message: "Public image response and file dimensions inspected.",
+            });
+          } catch (error) {
+            images.push({
+              kind: candidate.kind,
+              declared: candidate.url,
+              status: "failed",
               message:
-                "Use a PNG, JPEG, GIF or WebP image. SVG/HTML images are not accepted by this checker.",
+                error instanceof InvalidTarget ||
+                error instanceof FetchFailed ||
+                error instanceof TooLarge ||
+                error instanceof InvalidContent
+                  ? error.message
+                  : "The image could not be inspected.",
             });
-          const dimensions = imageSize(image.bytes);
-          if (
-            !dimensions.width ||
-            !dimensions.height ||
-            dimensions.width > 10000 ||
-            dimensions.height > 10000
-          )
-            throw new InvalidContent({
-              message: "Unsupported or excessive image dimensions.",
-            });
-          const types: Record<string, string> = {
-            png: "image/png",
-            jpg: "image/jpeg",
-            gif: "image/gif",
-            webp: "image/webp",
-          };
-          if (types[dimensions.type || ""] !== image.type)
-            throw new InvalidContent({
-              message: "Image bytes do not match the declared media type.",
-            });
-          images.push({
-            kind: candidate.kind,
-            declared: candidate.url,
-            url: image.url,
-            status: "verified",
-            width: dimensions.width,
-            height: dimensions.height,
-            bytes: image.bytes.length,
-            type: image.type,
-            redirects: image.redirects,
-            message: "Public image response and file dimensions inspected.",
-          });
-        } catch (error) {
-          images.push({
-            kind: candidate.kind,
-            declared: candidate.url,
-            status: "failed",
-            message:
-              error instanceof InvalidTarget ||
-              error instanceof FetchFailed ||
-              error instanceof TooLarge ||
-              error instanceof InvalidContent
-                ? error.message
-                : "The image could not be inspected.",
-          });
+          }
         }
-      }
-      const identity = await identityAssets(meta, page.url, signal, fetcher);
-      const discovery = options.discovery
-        ? await discoveryChecks(page.url, meta.canonical, signal, fetcher)
-        : { status: "not-requested", findings: [] as Finding[] };
+        return images;
+      };
+      const [images, identity, discovery] = await Promise.all([
+        checkImages(),
+        identityAssets(meta, page.url, signal, fetcher),
+        options.discovery
+          ? discoveryChecks(page.url, meta.canonical, signal, fetcher)
+          : { status: "not-requested", findings: [] as Finding[] },
+      ]);
       const allFindings = [
         ...meta.findings,
         ...identity.findings,
@@ -847,6 +882,7 @@ export function inspect(
         checkedAt: new Date().toISOString(),
         guidanceReviewed: "2026-10-13",
         diagnosticsReviewed: "2026-10-14",
+        requestedUrl: target(input).href,
         url: page.url,
         redirects: page.redirects,
         htmlBytes: page.bytes.length,
@@ -871,20 +907,40 @@ export function inspect(
       error instanceof TooLarge ||
       error instanceof InvalidContent
         ? error
-        : new FetchFailed({
+        : new UnreadableInspection({
             message:
-              "The public response could not be read. Check that the origin answers public requests, then inspect again.",
+              "The response could not be inspected safely within the limits. No provider text is retained.",
           }),
   }).pipe(
     Effect.timeoutOrElse({
-      duration: "12 seconds",
+      duration: options.timeout ?? INSPECTION_TIMEOUT,
       orElse: () =>
         Effect.fail(
           new FetchFailed({
             message:
-              "Inspection timed out after 12 seconds. Retry when the origin responds.",
+              "Inspection timed out before the origin answered. Retry when the origin responds.",
+            retryable: true,
           }),
         ),
     }),
   );
+}
+
+// Browser previews receive only inspected raster bytes via a bounded JSON POST.
+// Never return HTML, execute SVG, forward credentials or expose a general proxy.
+export function rasterPreview(input: string, fetcher: typeof fetch = publicFetcher()) {
+  return Effect.tryPromise({
+    try: async (signal) => {
+      const image = await boundedFetch(input, 5 * 1024 * 1024, signal, fetcher);
+      const types: Record<string,string> = {png:'image/png',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp',ico:'image/vnd.microsoft.icon'};
+      const dimensions = imageSize(image.bytes);
+      const type = types[dimensions.type || ''];
+      if (!type || !dimensions.width || !dimensions.height || dimensions.width > 10000 || dimensions.height > 10000 || dimensions.width * dimensions.height > 16_000_000 ||
+          !(image.type === type || (type === 'image/vnd.microsoft.icon' && image.type === 'image/x-icon')))
+        throw new InvalidContent({message:'The preview needs a PNG, JPEG, WebP, GIF or ICO file with matching bytes and bounded dimensions. SVG and HTML are not displayed.'});
+      return {bytes:image.bytes,type};
+    },
+    catch: (error): InspectionError => error instanceof InvalidTarget || error instanceof FetchFailed || error instanceof TooLarge || error instanceof InvalidContent || error instanceof UnreadableInspection
+      ? error : new UnreadableInspection({message:'The image preview could not be safely decoded.'}),
+  }).pipe(Effect.timeoutOrElse({duration:INSPECTION_TIMEOUT,orElse:()=>Effect.fail(new FetchFailed({message:'Image preview timed out. Try again when the origin responds.',retryable:true}))}));
 }
