@@ -45,7 +45,16 @@ for (const [engine, width] of [
     await p.locator("#copy:enabled").waitFor();
     if (!(await q("expected-image").isVisible()))
       await p.click("#expected-image-details summary");
+    const plain = await q("agent-review").textContent();
+    const text = await q("agent-review").evaluateHandle((el) => el.firstChild);
+    await q("expected-image-sha256").fill("b".repeat(64));
+    await q("expected-image").fill(image + ".png");
+    assert.equal(await q("agent-review").textContent(), plain);
+    assert(await text.evaluate((node) => node.isConnected));
     await q("include-comparison").check();
+    assert((await q("agent-review").textContent()).includes("b".repeat(64)));
+    await q("expected-image-sha256").fill(sha256);
+    await q("expected-image").fill(image);
     await q("copy").click();
     await p.evaluate(() => window.writes[0].ok());
     assert.ok((await q("agent-review").textContent()).includes(sha256));

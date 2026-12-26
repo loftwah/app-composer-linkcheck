@@ -117,6 +117,7 @@ function $<K extends keyof typeof elements>(selector: K): (typeof elements)[K] {
 const previewImages = new PreviewImages();
 const handoff = previewHandoff(location.hash);
 let report: InspectionReport | undefined;
+let plainReviewFor: InspectionReport | undefined;
 const resetSnapshot = snapshotPanel(() => report);
 let changes: ImageRecheck;
 let controller: AbortController | undefined;
@@ -398,6 +399,7 @@ function clearReport() {
   $("#address-trail").querySelector("ol")!.replaceChildren();
   $("#site-icon").removeAttribute("src");
   report = undefined;
+  plainReviewFor = undefined;
   changes = undefined;
   renderChanges();
   $("#include-comparison").checked = false;
@@ -831,6 +833,10 @@ function renderReview() {
   resetCopy();
   const include = $("#include-comparison").checked;
   $("#recheck").disabled = $("#export").disabled;
+  // Without comparison, local edits cannot change the current report's text.
+  // Still invalidate pending clipboard feedback and sync the recheck button.
+  if (report && !include && plainReviewFor === report) return;
+  plainReviewFor = undefined;
   const preview = $("#agent-review");
   $("#copy").disabled = true;
   if (!report || (include && $("#export").disabled)) {
@@ -845,6 +851,7 @@ function renderReview() {
       $("#expected-image-sha256").value,
       changes,
     );
+    if (!include) plainReviewFor = report;
     $("#copy").disabled = false;
   } catch {
     preview.textContent =
