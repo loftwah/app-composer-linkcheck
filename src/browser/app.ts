@@ -937,11 +937,18 @@ if (priorInspection.report) {
 }
 if (priorInspection.pending) rememberPending(false);
 if (handoff && !priorInspection.report && !priorInspection.pending) {
-  $("#url").value = handoff.page;
+  // A cleared field is also a choice. Only seed a fresh history entry.
+  if (!priorInspection.restoredDraft && !priorInspection.draftOmitted)
+    $("#url").value = handoff.page;
   if (handoff.sha256)
     $("#handoff-note").textContent =
       "Inspect this page to compare the image address and SHA-256 fingerprint with the supplied artwork.";
-  $("#handoff-note").hidden = false;
+  const syncHandoff = () => {
+    $("#handoff-note").hidden =
+      $("#url").value.trim() !== handoff.page || !!report;
+  };
+  syncHandoff();
+  $("#url").addEventListener("input", syncHandoff);
 }
 
 // Mark a same-tab departure before the browser aborts the pending request.

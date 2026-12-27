@@ -63,7 +63,20 @@ for (const [engine, width, scale] of [
         });
       return r.fulfill({ json: fixture });
     });
-    await p.goto(origin);
+    const preview = new URLSearchParams({
+      page: "https://share.loftwah.com/",
+      image: "https://share.loftwah.com/card.png",
+    });
+    await p.goto(origin + "/#preview?" + preview);
+    assert.equal(await q("url").inputValue(), preview.get("page"));
+    for (const draft of ["https://composer.loftwah.com/launch-kit", ""]) {
+      await q("url").fill(draft);
+      await p.reload();
+      assert.equal(await q("url").inputValue(), draft);
+      assert.equal(await q("handoff-note").isVisible(), false);
+      assert.equal(inspections, 0);
+    }
+    await p.goto(origin + "/?fresh=1");
     if (scale === 2)
       await p.evaluate(
         () => (document.documentElement.style.fontSize = "200%"),

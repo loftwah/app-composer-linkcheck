@@ -156,9 +156,11 @@ export function rememberReport(report) {
 export function rememberPending(pending) {
     update({ pending });
 }
+let restoredDraft = false;
 export function restoredInspection() {
     const saved = entry();
     return {
+        restoredDraft,
         report: saved?.version === 1 ? validatedReport(saved.report) : null,
         pending: saved?.version === 1 && saved.pending === true,
         draftOmitted: saved?.version === 1 && saved.draftOmitted === true,
@@ -175,6 +177,7 @@ export function restoredInspection() {
     if (saved?.version === 1 &&
         draftText(saved.url) !== null &&
         typeof saved.discovery === "boolean") {
+        restoredDraft = true;
         url.value = String(saved.url);
         discovery.checked = saved.discovery;
     }
