@@ -517,6 +517,27 @@ function renderRoute(data) {
     routeChanged();
     trail.open = trail.classList.contains("different");
 }
+// Offer the shortcut only on an untouched empty inspection. Keep existing
+// drafts and incoming artwork comparisons intact.
+const inspectExample = document.querySelector("#inspect-example");
+const gallery = document.querySelector("#woodhouse-example");
+if (inspectExample && gallery && !handoff) {
+    const example = previewHandoff(gallery.hash);
+    if (example) {
+        const sync = () => {
+            inspectExample.hidden = Boolean($("#url").value || report || $("#submit").disabled);
+        };
+        $("#url").addEventListener("input", sync);
+        window.addEventListener("pageshow", sync);
+        inspectExample.addEventListener("click", () => {
+            if ($("#url").value || report || $("#submit").disabled)
+                return;
+            $("#url").value = example.page;
+            $("#url").dispatchEvent(new Event("input", { bubbles: true }));
+            $("#inspect").requestSubmit();
+        });
+    }
+}
 $("#url").addEventListener("input", routeChanged);
 $("#recheck").addEventListener("click", () => {
     if (!report || $("#submit").disabled)
