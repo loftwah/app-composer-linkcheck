@@ -1125,3 +1125,10 @@ main :is(#image-gap, #status[data-state=failed])::before { flex-shrink: 0; }
   main .report-actions, main #inspect { border: 1px solid currentColor; box-shadow: none; }
   main #inspect { padding: 1rem; }
 }
+#inspect-example:not([hidden]) {
+  min-height: 44px;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  background: transparent;
+}
