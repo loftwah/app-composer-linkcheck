@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "pnpm source:write && cf dev -- --port 4330",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
@@ -24,16 +24,16 @@
     "generate-types": "cf workers types --no-include-runtime"
   },
   "dependencies": {
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "htmlparser2": "12.0.0",
     "image-size": "2.4.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261223.1",
-    "cf": "1.1.0",
+    "@cloudflare/workers-types": "5.20261227.1",
+    "cf": "1.4.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "wrangler": "4.173.1"
+    "wrangler": "4.177.0"
   },
   "engines": {
     "node": ">=22.23.5 <23 || >=24.22.3 <25 || >=26.13.1 <27"
