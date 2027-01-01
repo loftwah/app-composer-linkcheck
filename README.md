@@ -2,7 +2,7 @@
 
 Link Check helps you inspect a public page before sharing it: review its site identity, SEO metadata and approximate social previews, check the actual image responses, then export a dated report. It reads raw HTML without executing page scripts and makes no ranking, indexing or platform-unfurl promise. Independent and MIT; App Composer #50 owns the product.
 
-[Development commands and checked source ownership](ENGINEERING.md).
+[Development commands and checked source ownership](ENGINEERING.md) · [Guides and release history](docs/README.md)
 
 Open the [standalone Link Check](https://share.loftwah.com/) at the host root. The `/linkcheck` route in `/manifest.json` is the intended mount when an app host composes Link Check.
 
@@ -16,7 +16,7 @@ Reviewed 13 October 2026; dependency refresh reviewed 17 November 2026. Source: 
 
 `pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm check`, `pnpm test:metadata`, `pnpm test:fetch`, `pnpm test:effect`. Tests use fictional fixtures without network writes, including release-boundary failure injection. `pnpm build` runs cf build and verifies the prebuilt Worker and assets with a deployment dry run. `pnpm deploy` requires clean reviewed pushed main, checks/builds and verifies the exact live commit. No GitHub Actions.
 
-![Current Link Check · Site identity, SEO and share previews public screen](docs/images/public-inspection-20261018.png)
+![Link Check · Site identity, SEO and share previews public screen](docs/images/public-inspection-20261018.png)
 
 Actual production public UI, captured 18 October 2026 at source `3cfedf45e24095c4c16a48fbf8abba33b67bb668`. [Phone capture](docs/images/public-inspection-20261018-phone.png) · [Capture provenance](docs/images/capture-20261018.json).
 
@@ -29,7 +29,6 @@ Cloudflare documents [public fetch routing](https://developers.cloudflare.com/wo
 HTML is capped at 1 MiB, each image at 5 MiB, each DNS response at 16 KiB, and a run at eight distinct destination hosts, three redirects per read and 12 seconds overall. Scripts are never executed. Reports contain extracted metadata rather than full HTML and remain untrusted data. Fork configuration retains independent deployment/account and canonical/source URLs. The separate bounded operator batch still uses the reviewed source host list.
 
 Browser previews never contact an inspected origin. `POST /api/preview` repeats the same public-network checks and returns only bounded PNG/JPEG/GIF/WebP/ICO bytes after matching the media type and decoding dimensions. HTML and SVG are rejected. The browser creates local blob URLs, caches them for the current report, cancels stale loads and revokes them when the report is cleared. CSP permits only local/blob images; there is no public GET proxy, private destination access or credential forwarding.
-
 
 Platform layouts are approximate. Open Graph protocol, LinkedIn, Slack and Google title guidance were reviewed using official documentation. X's old large-card page redirected to its general API overview; Facebook best practices returned 429. Their current limits are marked unverified. Discord/WhatsApp/iMessage native acceptance remains unverified. No indexing, ranking, actual platform unfurl, robots.txt access or rich-result eligibility claim follows from this report. Dates are explicit; guidance is not silently refreshed by the clock. Recheck relevant official guidance when a rule changes, preserve the source and label unavailable results.
 
@@ -46,8 +45,6 @@ The inspection API accepts bounded JSON POST bodies, keeping pasted target URLs 
 Site identity checks inspect the first declared favicon and Apple touch icon (256 KiB each), optional manifest JSON (64 KiB), and theme colour. SVG is parsed as inert text and never previewed or executed; viewBox coordinates are labelled separately from raster pixels. Nested manifest icons, installation and browser selection among icon variants remain unverified. Guidance reviewed 13 October 2026: https://html.spec.whatwg.org/multipage/links.html#rel-icon and https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link. Run `pnpm test:identity` for this focused group.
 
 Contributions: [Contributing](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), [Security](SECURITY.md), [Accessibility](ACCESSIBILITY.md). The first viewport presents the inspection task; results lead with site identity and share preview, with passed checks and guidance collapsed.
-
-Artwork release, reviewed 17 October 2026: the hero, the default social card and the app icon are the reviewed App Composer ink-line cel animation set (an orbital diagnostic bay where a technician traces a glowing cable to a cracked connector). `public/brand/linkcheck-art-v4-master.png` is the editable master; the 480/960 WebP hero renders in a reserved 1:1 box, and the 1200 × 630 JPEG share card is the same file the Composer catalogue ships. `public/brand/mark.svg` and `public/brand/icon.png` are authored geometry and its 512px apple-touch rendering; the app switcher uses the five reviewed 96px crops in `public/brand/apps/`. The superseded glossy `linkcheck-art.jpg`, the unreferenced `composer-art.*`/`composer-mark.svg` pair and the standalone `icon.svg` were removed in an earlier artwork release and remain in git history. `/space-latin-20261018.woff2` is preloaded because it is the declared source of the one bundled face headings ask for.
 
 Recovery release, reviewed 17 October 2026: every failed inspection names its own next step, a failed or new run clears the previous report from the document, and a filter that hides every finding says what it hid. This deployment lists its own host among the reviewed hosts and therefore keeps the `global_fetch_strictly_public` compatibility flag: Cloudflare answers a custom-domain Worker that fetches its own hostname with HTTP 522 unless that flag is enabled, so without it the self-check could never succeed while the page claimed it could. `tests/self-inspection.test.mjs` keeps the host list and the flag together.
 
@@ -78,9 +75,5 @@ The shared header keeps theme switching as a quiet current-mode sun/moon icon. P
 The committed `public/brand/launcher.js` and `launcher.css` follow Composer's maintained launcher contract. The controller is generated from Composer's strictly checked `src/browser/launcher.ts`; app destinations, theme keys and gallery filters stay local. Review and copy updates with Composer's explicit `pnpm ui:assets --check|--write /absolute/this-checkout`, then run this app's checks and release independently. No runtime Composer asset dependency or automatic update is added.
 
 The public URL draft, discovery checkbox and bounded validated report data are restored from the current tab's bounded browser-history entry when Safari reloads the page on Back. Credential-bearing URLs are excluded. Report snapshots are limited to 256 KiB, validate the renderer's shapes and HTTPS URLs, and restore through its existing text/DOM renderer. No HTML is saved. An interrupted inspection returns with its retained URL and an explicit interrupted message; it never reruns automatically. Credentials are not stored there; this adds no network, database, localStorage or sessionStorage write. The checked source is `src/browser/navigation-draft.ts`; use `pnpm source:write` after edits, then the check/build gates described in ENGINEERING.md.
-
-Family typography and launcher refinement, reviewed 18 October 2026: headings use the selected self-hosted Latin Space Grotesk variable font; CSS and preload name the same versioned local asset. The Linkarooie launcher thumbnail uses the reviewed curator crop. Superseded assets remain available. Source and byte provenance: [`public/brand/family-assets-20261018.md`](public/brand/family-assets-20261018.md).
-
-Identity/sharing refinement, 18 October 2026: the app now serves dated optical PNG icons and purpose-first share cards derived from its existing illustration. All five launcher thumbnails are dated local copies. Prior immutable assets and owner configuration are retained; provenance and exact hashes are in `public/brand/identity-sharing-20261018.json`.
 
 When a preview link includes an expected image URL or fingerprint, choose **Inspect page** to run the check. The comparison appears above the report. **Review image details** opens the expected address and file controls. A matching address can serve different bytes. A different address can serve the same file. Only the images found on the inspected page are fetched for this comparison.
