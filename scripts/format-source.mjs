@@ -32,6 +32,7 @@ const files = [
   "tsconfig.json",
   "tsconfig.publisher.json",
   "tsconfig.browser.json",
+  "tsconfig.public.json",
   "package.json",
   // The reviewed release-timing/v1 copies stay byte-identical to the canonical
   // contract, so .prettierignore keeps them out of this explicit list:
