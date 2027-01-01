@@ -20,6 +20,13 @@ test("public/index.html provides the shared illustrated Apps menu shell", () => 
   assert.match(html, /src="\/brand\/launcher.js" defer/);
 });
 
+test("cached pages can still load the empty navigation script while new pages skip it", () => {
+  const legacy = readFileSync(new URL("public/navigation.js", root), "utf8");
+  assert.equal(legacy.replace(/^\s*\/\/.*$/gm, "").trim(), "");
+  assert.doesNotMatch(html, /["']\/navigation\.js(?:[?"'])/);
+  assert.match(html, /<script type="module" src="\/app\.js"/);
+});
+
 const destinations = [...html.matchAll(/<li data-destination>([\s\S]*?)<\/li>/g)].map(
   ([, body]) => ({
     body,

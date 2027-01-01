@@ -45,6 +45,11 @@ for (const [engine, width, choice] of [
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
     const errors = [];
+    const scripts = [];
+    page.on("request", (request) => {
+      if (request.resourceType() === "script")
+        scripts.push(new URL(request.url()).pathname);
+    });
     page.on("pageerror", (e) => errors.push(e.message));
     if (choice === "opaque") {
       const client = await context.newCDPSession(page);
@@ -75,6 +80,13 @@ for (const [engine, width, choice] of [
     const name = (label) =>
       page.getByRole("button", { name: label, exact: true });
     await name("Solid controls").waitFor();
+    assert(!scripts.includes("/navigation.js"));
+    for (const script of ["/app.js", "/brand/launcher.js", "/navigation-draft.js"])
+      assert(scripts.includes(script), script);
+    await press("#theme");
+    await at('html[data-theme="light"] #theme[aria-pressed="false"]').waitFor();
+    await press("#theme");
+    await at('html[data-theme="dark"] #theme[aria-pressed="true"]').waitFor();
     if (choice === "opaque")
       assert(
         await page.evaluate(
