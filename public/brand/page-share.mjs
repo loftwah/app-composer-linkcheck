@@ -19,6 +19,10 @@ async function preparePageSharing() {
         const input = fallback?.querySelector('input');
         if (!copy || !share || !output || !fallback || !input)
             continue;
+        const success = (method) => {
+            if (container.hasAttribute('data-share-events'))
+                container.dispatchEvent(new CustomEvent('page-share:success', { bubbles: true, detail: { method } }));
+        };
         input.value = url;
         container.hidden = false;
         copy.hidden = false;
@@ -28,6 +32,7 @@ async function preparePageSharing() {
                 await navigator.clipboard.writeText(url);
                 output.textContent = 'Link copied.';
                 fallback.hidden = true;
+                success('copy');
             }
             catch {
                 fallback.hidden = false;
@@ -47,6 +52,7 @@ async function preparePageSharing() {
             try {
                 await navigator.share({ title, text: description, url });
                 output.textContent = '';
+                success('native');
             }
             catch (error) {
                 if (error instanceof Error && error.name === 'AbortError')
